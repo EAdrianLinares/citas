@@ -30,16 +30,16 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ## Phase 1: Setup (preparar el proyecto)
 
-**Purpose**: proyecto que compila, corre pruebas vacías y levanta Supabase local.
+**Purpose**: proyecto que compila, corre pruebas vacías y tiene la configuración de Supabase.
 
-- [ ] T001 Crear el proyecto Vite + React + TypeScript (modo estricto) en la raíz: `package.json`, `tsconfig.json`, `index.html` con `lang="es-CO"`, `src/main.tsx`, `src/App.tsx` mínimo
-- [ ] T002 Instalar dependencias de [research.md](./research.md) R12 (react-router, @supabase/supabase-js, date-fns, @date-fns/tz, tailwindcss, @tailwindcss/vite; vitest como dev) en `package.json`
-- [ ] T003 [P] Configurar Tailwind 4 con los colores de marca `#0F172A`, `#2563EB`, `#22D3EE` como tokens `marca-*` y tipografía base para celular en `src/index.css` y `vite.config.ts`
-- [ ] T004 [P] Configurar Vitest con dos proyectos: `unidad` (`src/**/*.test.ts`, con `TZ=Europe/Madrid` para probar que no depende de la zona del equipo) y `bd` (`tests/bd/**/*.test.ts`, en serie); scripts `test` y `test:bd` en `vitest.config.ts` y `package.json`
-- [ ] T005 [P] Inicializar Supabase local con `npx supabase init` (`supabase/config.toml`, con `enable_confirmations = false` en `[auth.email]`, ver research.md R11b) y crear `.env.example` con `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo pruebas)
-- [ ] T006 [P] Crear `vercel.json` con reescritura de todas las rutas a `index.html` y `.gitignore` (node_modules, dist, .env.local, supabase/.temp)
+- [X] T001 Crear el proyecto Vite + React + TypeScript (modo estricto) en la raíz: `package.json`, `tsconfig.json`, `index.html` con `lang="es-CO"`, `src/main.tsx`, `src/App.tsx` mínimo
+- [X] T002 Instalar dependencias de [research.md](./research.md) R12 (react-router, @supabase/supabase-js, date-fns, @date-fns/tz, tailwindcss, @tailwindcss/vite; vitest como dev) en `package.json`
+- [X] T003 [P] Configurar Tailwind 4 con los colores de marca `#0F172A`, `#2563EB`, `#22D3EE` como tokens `marca-*` y tipografía base para celular en `src/index.css` y `vite.config.ts`
+- [X] T004 [P] Configurar Vitest con dos proyectos: `unidad` (`src/**/*.test.ts`, con `TZ=Europe/Madrid` para probar que no depende de la zona del equipo) y `bd` (`tests/bd/**/*.test.ts`, en serie); scripts `test` y `test:bd` en `vitest.config.ts` y `package.json`
+- [X] T005 [P] Inicializar la configuración de Supabase con `npx supabase init` (`supabase/config.jsonc` en la versión actual de la CLI, con `enable_confirmations: false` en `auth.email`, ver research.md R11b) y crear `.env.example` con `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo pruebas)
+- [X] T006 [P] Crear `vercel.json` con reescritura de todas las rutas a `index.html` y `.gitignore` (node_modules, dist, .env.local, supabase/.temp)
 
-**Checkpoint**: `npm run dev` abre una página en blanco, `npm test` corre (0 pruebas) y `npx supabase start` levanta la base local.
+**Checkpoint**: `npm run dev` abre una página en blanco, `npm test` corre (0 pruebas) y existe `supabase/config.jsonc`.
 
 ---
 
@@ -51,27 +51,27 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T007 Crear ayudantes de pruebas de base de datos en `tests/bd/ayudantes.ts`: clientes anónimo, de servicio y con sesión de un usuario; `reiniciarDatos()`; `crearNegocioDePrueba()` que inserta negocio, profesional, servicio y horario con el cliente de servicio
-- [ ] T008 [P] Escribir `tests/bd/esquema.test.ts`: la exclusión de `citas` rechaza citas del mismo profesional con cruce total y parcial, permite cruces si una está `cancelada`, y los `CHECK` rechazan precio negativo, duración fuera de rango, WhatsApp mal formado y enlace inválido; insertar **o editar** un negocio con enlace `panel` falla con `ENLACE_RESERVADO` (según [data-model.md](./data-model.md))
-- [ ] T009 [P] Escribir `tests/bd/rls.test.ts`: el negocio B no ve ni modifica nada del negocio A; el rol anónimo no puede leer ninguna tabla (incluida `enlaces_reservados`); el profesional puede cambiar `citas.estado` y el `nombre`/`enlace` de su negocio, pero no `cliente_nombre`, `precio_cop` ni insertar citas (FR-004); con el catálogo de Postgres (`has_function_privilege`), verificar que ninguna función del esquema `public` es ejecutable por `anon` o `authenticated` salvo las listadas en "Quién puede ejecutar cada función" de [contracts/rpc.md](./contracts/rpc.md) (esta prueba se mantiene válida a medida que se agregan funciones)
-- [ ] T010 [P] Escribir `src/dominio/formato.test.ts`: `formatearPesos(30000) === '$30.000'`, `formatearHora` → `'3:00 p. m.'`, `formatearFecha` → `'viernes 11 de diciembre'`, siempre en America/Bogota (contrato en [contracts/dominio.md](./contracts/dominio.md))
-- [ ] T011 [P] Escribir `src/dominio/errores.test.ts`: cada código de [contracts/rpc.md](./contracts/rpc.md) devuelve su mensaje, `ENLACE_EN_USO` y `BLOQUEO_CON_CITAS` interpolan datos, y un código desconocido devuelve el mensaje genérico
+- [X] T007 Crear ayudantes de pruebas de base de datos en `tests/bd/ayudantes.ts`: clientes anónimo, de servicio y con sesión de un usuario; `reiniciarDatos()`; `crearNegocioDePrueba()` que inserta negocio, profesional, servicio y horario con el cliente de servicio
+- [X] T008 [P] Escribir `tests/bd/esquema.test.ts`: la exclusión de `citas` rechaza citas del mismo profesional con cruce total y parcial, permite cruces si una está `cancelada`, y los `CHECK` rechazan precio negativo, duración fuera de rango, WhatsApp mal formado y enlace inválido; insertar **o editar** un negocio con enlace `panel` falla con `ENLACE_RESERVADO` (según [data-model.md](./data-model.md))
+- [X] T009 [P] Escribir `tests/bd/rls.test.ts`: el negocio B no ve ni modifica nada del negocio A; el rol anónimo no puede leer ninguna tabla (incluida `enlaces_reservados`); el profesional puede cambiar `citas.estado` y el `nombre`/`enlace` de su negocio, pero no `cliente_nombre`, `precio_cop` ni insertar citas (FR-004); con el catálogo de Postgres (`has_function_privilege`), verificar que ninguna función del esquema `public` es ejecutable por `anon` o `authenticated` salvo las listadas en "Quién puede ejecutar cada función" de [contracts/rpc.md](./contracts/rpc.md) (esta prueba se mantiene válida a medida que se agregan funciones)
+- [X] T010 [P] Escribir `src/dominio/formato.test.ts`: `formatearPesos(30000) === '$30.000'`, `formatearHora` → `'3:00 p. m.'`, `formatearFecha` → `'viernes 11 de diciembre'`, siempre en America/Bogota (contrato en [contracts/dominio.md](./contracts/dominio.md))
+- [X] T011 [P] Escribir `src/dominio/errores.test.ts`: cada código de [contracts/rpc.md](./contracts/rpc.md) devuelve su mensaje, `ENLACE_EN_USO` y `BLOQUEO_CON_CITAS` interpolan datos, y un código desconocido devuelve el mensaje genérico
 
 ### Implementación
 
-- [ ] T012 Crear `supabase/migrations/0001_base.sql`: extensión `btree_gist`, enum `estado_cita`, tipo `timerange`, y `REVOKE` a `anon` y `authenticated` de los permisos por defecto sobre tablas y funciones de `public`, incluidos los futuros con `ALTER DEFAULT PRIVILEGES` (data-model.md: Tipos `estado_cita`, `timerange`; "Reglas de aplicación" en Permisos)
-- [ ] T013 Crear `supabase/migrations/0002_negocios_profesionales.sql` con las tablas `enlaces_reservados` (con su lista inicial), `negocios` y `profesionales`, sus `CHECK` y `UNIQUE`, el disparador de enlaces reservados en `negocios`, y en el mismo archivo RLS, políticas y permisos de esas tres tablas (data-model.md: `enlaces_reservados.enlace`; `negocios.dueno_id`, `negocios.nombre`, `negocios.enlace`; `profesionales.negocio_id`, `profesionales.nombre`)
-- [ ] T014 Crear `supabase/migrations/0003_servicios_horario.sql` con tablas, `CHECK`, FK, exclusión de rangos por día, y en el mismo archivo RLS, políticas y permisos de ambas tablas (data-model.md: `servicios.negocio_id`, `servicios.nombre`, `servicios.precio_cop`, `servicios.duracion_min`, `servicios.activo`; `horario_semanal.negocio_id`, `horario_semanal.profesional_id`, `horario_semanal.dia_semana`, `horario_semanal.rango`)
-- [ ] T015 Crear `supabase/migrations/0004_bloqueos_citas.sql` con tablas, FK, exclusión de citas ignorando canceladas, `CHECK` de datos del cliente, índices, y en el mismo archivo RLS, políticas y permisos (incluido `GRANT UPDATE (estado)` sobre `citas`); sin disparador de bloqueos todavía (data-model.md: `bloqueos.negocio_id`, `bloqueos.profesional_id`, `bloqueos.rango`, `bloqueos.nota`; `citas.negocio_id`, `citas.profesional_id`, `citas.servicio_id`, `citas.servicio_nombre`, `citas.rango`, `citas.duracion_min`, `citas.precio_cop`, `citas.cliente_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.datos_borrados_en`, `citas.estado`, `citas.solicitud_id`)
-- [ ] T016 Revisar 0001–0004 contra la tabla "Permisos" de [data-model.md](./data-model.md), ejecutar `npx supabase db reset` y `npm run test:bd`, y corregir en `supabase/migrations/` hasta que T008 y T009 pasen
-- [ ] T017 Crear `supabase/seed.sql` con un usuario de prueba (`dueno@prueba.local`), "Barbería El Parche" (`barberia-el-parche`), su profesional, servicios de 30 y 60 min y horario lunes a sábado 9:00–12:00 y 14:00–19:00
-- [ ] T018 [P] Implementar `src/dominio/formato.ts` hasta que pase T010
-- [ ] T019 [P] Implementar `src/dominio/errores.ts` hasta que pase T011
-- [ ] T020 [P] Crear `src/datos/supabase.ts` (cliente único desde variables de entorno) y `src/datos/errores.ts` (extrae el código de un error de Supabase y detecta "sin conexión")
-- [ ] T021 [P] Crear componentes base pensados para 360 px en `src/componentes/`: `Boton.tsx`, `Campo.tsx`, `Cargando.tsx`, `MensajeError.tsx`, `SinConexion.tsx`
-- [ ] T022 Crear el esqueleto de rutas de [contracts/rutas.md](./contracts/rutas.md) con páginas vacías y carga diferida del panel en `src/App.tsx`
+- [X] T012 Crear `supabase/migrations/0001_base.sql`: extensión `btree_gist`, enum `estado_cita`, tipo `timerange`, y `REVOKE` a `anon` y `authenticated` de los permisos por defecto sobre tablas y funciones de `public`, incluidos los futuros con `ALTER DEFAULT PRIVILEGES` (data-model.md: Tipos `estado_cita`, `timerange`; "Reglas de aplicación" en Permisos)
+- [X] T013 Crear `supabase/migrations/0002_negocios_profesionales.sql` con las tablas `enlaces_reservados` (con su lista inicial), `negocios` y `profesionales`, sus `CHECK` y `UNIQUE`, el disparador de enlaces reservados en `negocios`, y en el mismo archivo RLS, políticas y permisos de esas tres tablas (data-model.md: `enlaces_reservados.enlace`; `negocios.dueno_id`, `negocios.nombre`, `negocios.enlace`; `profesionales.negocio_id`, `profesionales.nombre`)
+- [X] T014 Crear `supabase/migrations/0003_servicios_horario.sql` con tablas, `CHECK`, FK, exclusión de rangos por día, y en el mismo archivo RLS, políticas y permisos de ambas tablas (data-model.md: `servicios.negocio_id`, `servicios.nombre`, `servicios.precio_cop`, `servicios.duracion_min`, `servicios.activo`; `horario_semanal.negocio_id`, `horario_semanal.profesional_id`, `horario_semanal.dia_semana`, `horario_semanal.rango`)
+- [X] T015 Crear `supabase/migrations/0004_bloqueos_citas.sql` con tablas, FK, exclusión de citas ignorando canceladas, `CHECK` de datos del cliente, índices, y en el mismo archivo RLS, políticas y permisos (incluido `GRANT UPDATE (estado)` sobre `citas`); sin disparador de bloqueos todavía (data-model.md: `bloqueos.negocio_id`, `bloqueos.profesional_id`, `bloqueos.rango`, `bloqueos.nota`; `citas.negocio_id`, `citas.profesional_id`, `citas.servicio_id`, `citas.servicio_nombre`, `citas.rango`, `citas.duracion_min`, `citas.precio_cop`, `citas.cliente_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.datos_borrados_en`, `citas.estado`, `citas.solicitud_id`)
+- [X] T016 Revisar 0001–0004 contra la tabla "Permisos" de [data-model.md](./data-model.md), aplicarlas al proyecto en la nube con `npx supabase link` y `npx supabase db push`, ejecutar `npm run test:bd`, y corregir en `supabase/migrations/` hasta que T008 y T009 pasen. Hecho 2026-12-08: aplicado con `npx supabase db push --remote` (la CLI no quedó vinculada); se agregó `0005_revocar_ejecucion_publica.sql` por el permiso global de ejecución de Postgres
+- [X] T017 Crear `supabase/seed.sql` con un usuario de prueba (`dueno@prueba.local`), "Barbería El Parche" (`barberia-el-parche`), su profesional, servicios de 30 y 60 min y horario lunes a sábado 9:00–12:00 y 14:00–19:00
+- [X] T018 [P] Implementar `src/dominio/formato.ts` hasta que pase T010
+- [X] T019 [P] Implementar `src/dominio/errores.ts` hasta que pase T011
+- [X] T020 [P] Crear `src/datos/supabase.ts` (cliente único desde variables de entorno) y `src/datos/errores.ts` (extrae el código de un error de Supabase y detecta "sin conexión")
+- [X] T021 [P] Crear componentes base pensados para 360 px en `src/componentes/`: `Boton.tsx`, `Campo.tsx`, `Cargando.tsx`, `MensajeError.tsx`, `SinConexion.tsx`
+- [X] T022 Crear el esqueleto de rutas de [contracts/rutas.md](./contracts/rutas.md) con páginas vacías y carga diferida del panel en `src/App.tsx`
 
-**Checkpoint**: `npx supabase db reset` aplica todo sin errores; `npm test` y `npm run test:bd` pasan (T008–T011 en verde).
+**Checkpoint**: `npx supabase db push` aplica todo sin errores en el proyecto en la nube; `npm test` y `npm run test:bd` pasan (T008–T011 en verde).
 
 ---
 

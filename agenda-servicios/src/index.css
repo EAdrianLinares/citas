@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca-oscuro: #0f172a;
+  --color-marca-azul: #2563eb;
+  --color-marca-cian: #22d3ee;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; /* evita el zoom automático en campos de iOS */
+  line-height: 1.5;
+}

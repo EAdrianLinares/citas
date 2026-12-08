@@ -1,2 +1,18 @@
+# Dependencias y compilados
+node_modules/
+dist/
+*.log
+
 # Variables de entorno locales (claves de Supabase): nunca se suben al repositorio
 .env.local
+.env.*.local
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.tmp
+.idea/

@@ -1,0 +1,27 @@
+/** Rutas de la app (specs/001-agenda-profesional-unico/contracts/rutas.md). */
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router';
+import { Cargando } from './componentes/Cargando';
+import { SinConexion } from './componentes/SinConexion';
+import { Pendiente } from './paginas/Pendiente';
+
+const RutasPanel = lazy(() => import('./paginas/panel/RutasPanel'));
+
+export default function App() {
+  return (
+    <>
+      <SinConexion />
+      <Suspense fallback={<Cargando />}>
+        <Routes>
+          <Route path="/" element={<Pendiente titulo="Agenda de servicios" />} />
+          <Route path="/registro" element={<Pendiente titulo="Crear mi agenda" />} />
+          <Route path="/entrar" element={<Pendiente titulo="Entrar" />} />
+          <Route path="/recuperar" element={<Pendiente titulo="Recuperar contraseña" />} />
+          <Route path="/privacidad" element={<Pendiente titulo="Aviso de privacidad" />} />
+          <Route path="/panel/*" element={<RutasPanel />} />
+          <Route path="/:enlace" element={<Pendiente titulo="Reserva tu cita" />} />
+        </Routes>
+      </Suspense>
+    </>
+  );
+}

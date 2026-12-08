@@ -153,6 +153,8 @@ Este documento registra las decisiones de diseño, por qué se tomaron y qué se
 | tailwindcss, @tailwindcss/vite | Estilos primero para celular con la paleta de marca | Evita escribir y mantener CSS propio para cada pantalla |
 | vitest (dev) | Pruebas | Fijado por la constitución |
 | supabase CLI (dev, vía npx) | Base local para pruebas y migraciones SQL | Necesaria para probar el caso 5 contra una base real |
+| @vitejs/plugin-react (dev) | Compilar JSX/React en Vite | Complemento oficial y estándar de Vite para React |
+| pg (dev) | Pruebas de BD: preparar datos y revisar permisos en el catálogo | Evita usar la llave de administrador de Supabase en las pruebas; solo crea y borra usuarios de prueba @test.local en el proyecto en la nube |
 
 Se descartan: librerías de formularios y validación (zod, react-hook-form), manejo de estado
 (redux, react-query) y librerías de componentes: los formularios son pocos y pequeños. Tampoco se

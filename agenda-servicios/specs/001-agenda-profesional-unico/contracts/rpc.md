@@ -21,6 +21,14 @@ función recibe `GRANT EXECUTE` solo para estos roles:
 | `purgar_datos_vencidos` | | | ✅ (solo `pg_cron`) |
 | Funciones de disparadores | | | ✅ |
 
+**Excepción**: los constructores del tipo de rango `timerange` (`timerange`, `timemultirange`)
+los crea `supabase_admin` con ejecución para todos y las migraciones no pueden revocarla. Solo
+arman valores de rango y no leen ni escriben datos.
+
+**Nota técnica**: el permiso de ejecución que Postgres da a todos sobre funciones nuevas es una
+regla global; se quita con `alter default privileges revoke execute on functions from public`
+**sin** `in schema` (migración `0005`).
+
 ## Públicas (rol `anon` y `authenticated`)
 
 ### `enlace_disponible(p_enlace text) → jsonb`

@@ -9,29 +9,37 @@ implementación.
 ## Requisitos previos
 
 - Node.js 22 LTS y npm.
-- Docker Desktop (para la base de datos local de Supabase).
-- Supabase CLI, usada con `npx supabase` (no requiere instalación global).
-- Para publicar: cuenta gratis de Supabase y de Vercel, y acceso al DNS de `negocioalclic.com`.
+- Proyecto de Supabase en la nube (plan gratis). No se usa Docker ni `supabase start`.
+- Supabase CLI, usada con `npx supabase` (viene en las dependencias de desarrollo).
+- Para publicar: cuenta gratis de Vercel y acceso al DNS de `negocioalclic.com`.
 
-## Puesta en marcha local
+## Puesta en marcha
 
 ```bash
 npm install
-npx supabase start          # levanta Postgres, Auth y API locales en Docker
-npx supabase db reset       # aplica supabase/migrations/*.sql desde cero
-cp .env.example .env.local  # VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY que imprime `supabase start`
+cp .env.example .env.local  # VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY del proyecto en la nube
+npx supabase login          # una vez por computador (abre el navegador)
+npx supabase link --project-ref <ref>   # pide la contraseña de la base de datos
+npx supabase db push        # aplica supabase/migrations/*.sql al proyecto en la nube
 npm run dev                 # http://localhost:5173
 ```
+
+En el panel de Supabase: Authentication → Sign In / Providers → Email → desactivar
+"Confirm email" (piloto, research.md R11b).
 
 ## Pruebas automáticas
 
 ```bash
-npm test                    # unitarias: funciones puras de src/dominio (no requiere Docker)
-npm run test:bd             # integración contra la base local (requiere `supabase start`)
+npm test                    # unitarias: funciones puras de src/dominio (sin red)
+npm run test:bd             # integración contra el proyecto en la nube (incluido el caso 5)
 ```
 
-Resultado esperado: todas pasan. Las pruebas de `test:bd` reinician los datos antes de cada
-archivo. El mapa de qué prueba cubre cada caso de aceptación está en [plan.md](./plan.md).
+`test:bd` necesita `SUPABASE_TEST_DB_URL` (Supabase → Connect → Session pooler) en `.env.local` o
+`.env.test.local`. Las pruebas solo crean usuarios `@test.local` y al terminar los borran junto con
+todo lo que crearon; nunca vacían tablas ni tocan datos de negocios reales.
+
+Resultado esperado: todas pasan. El mapa de qué prueba cubre cada caso de aceptación está en
+[plan.md](./plan.md).
 
 ## Escenarios de validación manual (en el celular o con vista móvil de 360 px)
 

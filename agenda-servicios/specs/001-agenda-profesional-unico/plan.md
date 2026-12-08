@@ -31,7 +31,7 @@ de cada una en [research.md](./research.md) (R12).
 migraciones SQL versionadas en `supabase/migrations/`.
 
 **Testing**: Vitest. Dos grupos: `unidad` (funciones puras, sin red) e `integracion-bd` (contra la
-base local de Supabase CLI en Docker: reglas, RLS, concurrencia).
+proyecto de Supabase en la nube, sin Docker: reglas, RLS, concurrencia; solo crean y borran usuarios @test.local).
 
 **Target Platform**: Navegadores de celular (Chrome Android, Safari iOS de los últimos 2 años) y
 de computador; sitio estático en Vercel.
@@ -123,7 +123,7 @@ supabase/
 └── seed.sql                 # Datos de prueba locales
 
 tests/
-└── bd/                      # Integración contra Supabase local (*.test.ts)
+└── bd/                      # Integración contra el proyecto en la nube (*.test.ts)
 
 vercel.json                  # Reescritura SPA
 vitest.config.ts             # Proyectos: unidad (src/**) y bd (tests/bd/**)
@@ -131,7 +131,7 @@ vitest.config.ts             # Proyectos: unidad (src/**) y bd (tests/bd/**)
 
 **Structure Decision**: un solo proyecto web en la raíz. No hay backend propio: la lógica de
 servidor vive en migraciones SQL de Supabase. Las pruebas unitarias van junto al código de
-`src/dominio`; las de base de datos en `tests/bd` porque requieren Docker y se ejecutan aparte.
+`src/dominio`; las de base de datos en `tests/bd` porque necesitan conexión al proyecto en la nube y se ejecutan aparte.
 
 ## Mapa de pruebas (Principio V)
 
