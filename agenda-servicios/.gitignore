@@ -1,0 +1,2 @@
+# Variables de entorno locales (claves de Supabase): nunca se suben al repositorio
+.env.local
