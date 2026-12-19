@@ -8,6 +8,7 @@ import PaginaNegocio from './paginas/publico/PaginaNegocio';
 import PaginaPrivacidad from './paginas/publico/PaginaPrivacidad';
 
 const RutasPanel = lazy(() => import('./paginas/panel/RutasPanel'));
+const PaginaEntrar = lazy(() => import('./paginas/cuenta/PaginaEntrar'));
 
 export default function App() {
   return (
@@ -17,7 +18,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Pendiente titulo="Agenda de servicios" />} />
           <Route path="/registro" element={<Pendiente titulo="Crear mi agenda" />} />
-          <Route path="/entrar" element={<Pendiente titulo="Entrar" />} />
+          <Route path="/entrar" element={<PaginaEntrar />} />
           <Route path="/recuperar" element={<Pendiente titulo="Recuperar contraseña" />} />
           <Route path="/privacidad" element={<PaginaPrivacidad />} />
           <Route path="/panel/*" element={<RutasPanel />} />

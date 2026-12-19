@@ -135,19 +135,19 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T043 [P] [US3] Escribir en `src/dominio/resumen.test.ts` las pruebas de `etiquetaCita`: "Reservada", "Sin marcar" (reservada con fin pasado), "Atendido", "No llegó", "Cancelada"
-- [ ] T044 [P] [US3] Escribir `tests/bd/agenda.test.ts`: agenda de un día local ordenada por hora (US3-1, US3-5); cambiar a `atendida`, `no_llego`, `cancelada` y corregir (US3-2, US3-3); cancelar libera la hora para una nueva `crear_reserva` (US3-4); reactivar una cancelada cuya hora ya se tomó falla con exclusión
-- [ ] T045 [P] [US3] Escribir `tests/bd/borrar-datos.test.ts`: `borrar_datos_cliente` deja en `NULL` nombre, WhatsApp y aceptación de todas las citas de ese número en el negocio, cancela las futuras reservadas, rechaza citas de otro negocio y devuelve `DATOS_YA_BORRADOS` la segunda vez (US3-6)
+- [X] T043 [P] [US3] Escribir en `src/dominio/resumen.test.ts` las pruebas de `etiquetaCita`: "Reservada", "Sin marcar" (reservada con fin pasado), "Atendido", "No llegó", "Cancelada"
+- [X] T044 [P] [US3] Escribir `tests/bd/agenda.test.ts`: agenda de un día local ordenada por hora (US3-1, US3-5); cambiar a `atendida`, `no_llego`, `cancelada` y corregir (US3-2, US3-3); cancelar libera la hora para una nueva `crear_reserva` (US3-4); reactivar una cancelada cuya hora ya se tomó falla con exclusión
+- [X] T045 [P] [US3] Escribir `tests/bd/borrar-datos.test.ts`: `borrar_datos_cliente` deja en `NULL` nombre, WhatsApp y aceptación de todas las citas de ese número en el negocio, cancela las futuras reservadas, rechaza citas de otro negocio y devuelve `DATOS_YA_BORRADOS` la segunda vez (US3-6)
 
 ### Implementación
 
-- [ ] T046 [US3] Implementar `etiquetaCita` en `src/dominio/resumen.ts` hasta que pase T043
-- [ ] T047 [US3] Crear `supabase/migrations/0008_borrar_datos_cliente.sql` con `GRANT EXECUTE` solo a `authenticated`, hasta que pasen T045 y T009 (data-model.md: `citas.cliente_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.datos_borrados_en`, `citas.estado`)
-- [ ] T048 [US3] Crear `src/datos/sesion.ts` (iniciar y cerrar sesión, sesión actual, negocio del usuario) y `src/componentes/RutaProtegida.tsx` (sin sesión → `/entrar`)
-- [ ] T049 [US3] Crear `src/paginas/cuenta/PaginaEntrar.tsx` con correo y contraseña y errores en español claro
-- [ ] T050 [US3] Crear `src/datos/panel.ts` con `agendaDelDia(fecha)`, `obtenerCita(id)`, `cambiarEstado(id, estado)` y `borrarDatosCliente(id)` hasta que pase T044
-- [ ] T051 [US3] Crear `src/paginas/panel/PaginaAgenda.tsx`: día actual con flechas a los días siguientes, citas ordenadas con hora, servicio, cliente (o "Cliente eliminado") y etiqueta de estado
-- [ ] T052 [US3] Crear `src/paginas/panel/PaginaCita.tsx`: botones "Atendido", "No llegó" y "Cancelar cita" (máximo 2 toques desde la agenda, confirmación al cancelar) y "Borrar datos del cliente" con confirmación
+- [X] T046 [US3] Implementar `etiquetaCita` en `src/dominio/resumen.ts` hasta que pase T043
+- [X] T047 [US3] Crear `supabase/migrations/0008_borrar_datos_cliente.sql` con `GRANT EXECUTE` solo a `authenticated`, hasta que pasen T045 y T009 (data-model.md: `citas.cliente_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.datos_borrados_en`, `citas.estado`)
+- [X] T048 [US3] Crear `src/datos/sesion.ts` (iniciar y cerrar sesión, sesión actual, negocio del usuario) y `src/componentes/RutaProtegida.tsx` (sin sesión → `/entrar`)
+- [X] T049 [US3] Crear `src/paginas/cuenta/PaginaEntrar.tsx` con correo y contraseña y errores en español claro
+- [X] T050 [US3] Crear `src/datos/panel.ts` con `agendaDelDia(fecha)`, `obtenerCita(id)`, `cambiarEstado(id, estado)` y `borrarDatosCliente(id)` hasta que pase T044
+- [X] T051 [US3] Crear `src/paginas/panel/PaginaAgenda.tsx`: día actual con flechas a los días siguientes, citas ordenadas con hora, servicio, cliente (o "Cliente eliminado") y etiqueta de estado
+- [X] T052 [US3] Crear `src/paginas/panel/PaginaCita.tsx`: botones "Atendido", "No llegó" y "Cancelar cita" (máximo 2 toques desde la agenda, confirmación al cancelar) y "Borrar datos del cliente" con confirmación
 
 **Checkpoint**: el profesional de prueba gestiona desde el celular las citas que reservan los clientes.
 
