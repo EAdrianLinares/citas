@@ -4,6 +4,8 @@ import { Route, Routes } from 'react-router';
 import { Cargando } from './componentes/Cargando';
 import { SinConexion } from './componentes/SinConexion';
 import { Pendiente } from './paginas/Pendiente';
+import PaginaNegocio from './paginas/publico/PaginaNegocio';
+import PaginaPrivacidad from './paginas/publico/PaginaPrivacidad';
 
 const RutasPanel = lazy(() => import('./paginas/panel/RutasPanel'));
 
@@ -17,9 +19,9 @@ export default function App() {
           <Route path="/registro" element={<Pendiente titulo="Crear mi agenda" />} />
           <Route path="/entrar" element={<Pendiente titulo="Entrar" />} />
           <Route path="/recuperar" element={<Pendiente titulo="Recuperar contraseña" />} />
-          <Route path="/privacidad" element={<Pendiente titulo="Aviso de privacidad" />} />
+          <Route path="/privacidad" element={<PaginaPrivacidad />} />
           <Route path="/panel/*" element={<RutasPanel />} />
-          <Route path="/:enlace" element={<Pendiente titulo="Reserva tu cita" />} />
+          <Route path="/:enlace" element={<PaginaNegocio />} />
         </Routes>
       </Suspense>
     </>

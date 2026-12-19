@@ -104,24 +104,24 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T028 [P] [US1] Escribir `src/dominio/whatsapp.test.ts` (parte normalizar): `'300 123-4567'`, `'+57 3001234567'` y `'573001234567'` → `'573001234567'`; `'12345'` y `'6011234567'` → `null`
-- [ ] T029 [P] [US1] Escribir `src/dominio/reserva.test.ts`: `validarDatosReserva` (nombre vacío, WhatsApp inválido, aviso sin aceptar, caso válido) y `mensajeConfirmacion` con negocio, servicio, día y hora
-- [ ] T030 [P] [US1] Escribir `tests/bd/publico.test.ts`: `negocio_publico` (solo servicios activos, `tiene_horario`, `NEGOCIO_NO_EXISTE`) y `disponibilidad_publica` (rangos del día, bloqueos, ocupados sin nombres ni teléfonos, `FECHA_FUERA_DE_RANGO`, `ahora` del servidor)
-- [ ] T031 [P] [US1] Escribir `tests/bd/crear-reserva.test.ts`: cada código de error de `crear_reserva` en [contracts/rpc.md](./contracts/rpc.md), rechazo de 11:30 con servicio de 60 min (caso 3), de horas en bloqueo (caso 4) y pasadas (caso 6), hora fuera de la cuadrícula, reintento con el mismo `solicitud_id` devuelve la misma cita, y límite de 2 con el mismo número escrito en formatos distintos (US1-9)
-- [ ] T032 [P] [US1] Escribir `tests/bd/concurrencia.test.ts` (caso 5): dos `crear_reserva` en paralelo con `Promise.all` para la misma hora y para horas con cruce parcial, repetido 20 veces; siempre exactamente 1 cita y el otro recibe `HORA_NO_DISPONIBLE`
+- [X] T028 [P] [US1] Escribir `src/dominio/whatsapp.test.ts` (parte normalizar): `'300 123-4567'`, `'+57 3001234567'` y `'573001234567'` → `'573001234567'`; `'12345'` y `'6011234567'` → `null`
+- [X] T029 [P] [US1] Escribir `src/dominio/reserva.test.ts`: `validarDatosReserva` (nombre vacío, WhatsApp inválido, aviso sin aceptar, caso válido) y `mensajeConfirmacion` con negocio, servicio, día y hora
+- [X] T030 [P] [US1] Escribir `tests/bd/publico.test.ts`: `negocio_publico` (solo servicios activos, `tiene_horario`, `NEGOCIO_NO_EXISTE`) y `disponibilidad_publica` (rangos del día, bloqueos, ocupados sin nombres ni teléfonos, `FECHA_FUERA_DE_RANGO`, `ahora` del servidor)
+- [X] T031 [P] [US1] Escribir `tests/bd/crear-reserva.test.ts`: cada código de error de `crear_reserva` en [contracts/rpc.md](./contracts/rpc.md), rechazo de 11:30 con servicio de 60 min (caso 3), de horas en bloqueo (caso 4) y pasadas (caso 6), hora fuera de la cuadrícula, reintento con el mismo `solicitud_id` devuelve la misma cita, y límite de 2 con el mismo número escrito en formatos distintos (US1-9)
+- [X] T032 [P] [US1] Escribir `tests/bd/concurrencia.test.ts` (caso 5): dos `crear_reserva` en paralelo con `Promise.all` para la misma hora y para horas con cruce parcial, repetido 20 veces; siempre exactamente 1 cita y el otro recibe `HORA_NO_DISPONIBLE`
 
 ### Implementación
 
-- [ ] T033 [P] [US1] Implementar `normalizarWhatsapp` en `src/dominio/whatsapp.ts` hasta que pase T028
-- [ ] T034 [P] [US1] Implementar `validarDatosReserva` y `mensajeConfirmacion` en `src/dominio/reserva.ts` hasta que pase T029
-- [ ] T035 [US1] Crear `supabase/migrations/0006_funciones_publicas.sql` con `negocio_publico` y `disponibilidad_publica` (`SECURITY DEFINER`, `search_path` fijo, `GRANT EXECUTE` solo a `anon` y `authenticated` según rpc.md) hasta que pasen T030 y T009
-- [ ] T036 [US1] Crear `supabase/migrations/0007_crear_reserva.sql` con `crear_reserva`: candado del profesional, validaciones en el orden de rpc.md, copia de servicio, precio y duración, y `23P01` → `HORA_NO_DISPONIBLE`, `GRANT EXECUTE` a `anon` y `authenticated`, hasta que pasen T031, T032 y T009 (data-model.md: `citas.rango`, `citas.precio_cop`, `citas.duracion_min`, `citas.servicio_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.solicitud_id`)
-- [ ] T037 [US1] Crear `src/datos/publico.ts` con funciones tipadas para las tres funciones públicas que devuelven `{ ok, datos }` o `{ ok: false, codigo }`
-- [ ] T038 [US1] Crear `src/paginas/publico/PaginaNegocio.tsx`: nombre del negocio, lista de servicios con precio y duración, mensaje claro si no hay servicios u horario, y pie "Hecho con Negocio al Clic"
-- [ ] T039 [US1] Crear `src/paginas/publico/SelectorDia.tsx` (hoy a 30 días, en hora de Colombia) y `src/paginas/publico/ListaHoras.tsx` (llama a `disponibilidad_publica` y usa `calcularHorasDisponibles` con el `ahora` del servidor; estado "No hay horas disponibles este día")
-- [ ] T040 [US1] Crear `src/paginas/publico/FormularioReserva.tsx`: nombre, WhatsApp, casilla del aviso con enlace a `/privacidad`, `solicitud_id` por intento, botón desactivado mientras envía, reintento seguro y, si llega `HORA_NO_DISPONIBLE`, mensaje y horas recargadas
-- [ ] T041 [US1] Crear `src/paginas/publico/ConfirmacionReserva.tsx` con "Tu cita quedó reservada", día, hora y servicio, y conectar el flujo servicio → día → hora → datos → confirmación en `PaginaNegocio.tsx`
-- [ ] T042 [P] [US1] Crear `src/paginas/publico/PaginaPrivacidad.tsx` con el texto base del aviso (Ley 1581): datos pedidos, finalidad, responsable (el negocio) y encargado (Negocio al Clic), borrado a los 6 meses y derecho a pedir el borrado al negocio
+- [X] T033 [P] [US1] Implementar `normalizarWhatsapp` en `src/dominio/whatsapp.ts` hasta que pase T028
+- [X] T034 [P] [US1] Implementar `validarDatosReserva` y `mensajeConfirmacion` en `src/dominio/reserva.ts` hasta que pase T029
+- [X] T035 [US1] Crear `supabase/migrations/0006_funciones_publicas.sql` con `negocio_publico` y `disponibilidad_publica` (`SECURITY DEFINER`, `search_path` fijo, `GRANT EXECUTE` solo a `anon` y `authenticated` según rpc.md) hasta que pasen T030 y T009
+- [X] T036 [US1] Crear `supabase/migrations/0007_crear_reserva.sql` con `crear_reserva`: candado del profesional, validaciones en el orden de rpc.md, copia de servicio, precio y duración, y `23P01` → `HORA_NO_DISPONIBLE`, `GRANT EXECUTE` a `anon` y `authenticated`, hasta que pasen T031, T032 y T009 (data-model.md: `citas.rango`, `citas.precio_cop`, `citas.duracion_min`, `citas.servicio_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.solicitud_id`)
+- [X] T037 [US1] Crear `src/datos/publico.ts` con funciones tipadas para las tres funciones públicas que devuelven `{ ok, datos }` o `{ ok: false, codigo }`
+- [X] T038 [US1] Crear `src/paginas/publico/PaginaNegocio.tsx`: nombre del negocio, lista de servicios con precio y duración, mensaje claro si no hay servicios u horario, y pie "Hecho con Negocio al Clic"
+- [X] T039 [US1] Crear `src/paginas/publico/SelectorDia.tsx` (hoy a 30 días, en hora de Colombia) y `src/paginas/publico/ListaHoras.tsx` (llama a `disponibilidad_publica` y usa `calcularHorasDisponibles` con el `ahora` del servidor; estado "No hay horas disponibles este día")
+- [X] T040 [US1] Crear `src/paginas/publico/FormularioReserva.tsx`: nombre, WhatsApp, casilla del aviso con enlace a `/privacidad`, `solicitud_id` por intento, botón desactivado mientras envía, reintento seguro y, si llega `HORA_NO_DISPONIBLE`, mensaje y horas recargadas
+- [X] T041 [US1] Crear `src/paginas/publico/ConfirmacionReserva.tsx` con "Tu cita quedó reservada", día, hora y servicio, y conectar el flujo servicio → día → hora → datos → confirmación en `PaginaNegocio.tsx`
+- [X] T042 [P] [US1] Crear `src/paginas/publico/PaginaPrivacidad.tsx` con el texto base del aviso (Ley 1581): datos pedidos, finalidad, responsable (el negocio) y encargado (Negocio al Clic), borrado a los 6 meses y derecho a pedir el borrado al negocio
 
 **Checkpoint**: un cliente reserva desde el celular con los datos de prueba; caso 5 en verde con `npm run test:bd`. **Este es el primer entregable demostrable.**
 

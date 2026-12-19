@@ -164,6 +164,88 @@ export async function insertarCita(n: NegocioDePrueba, datos: DatosCita): Promis
   return rows[0]!.id;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Fechas relativas a hoy (hora de Colombia). Las funciones públicas solo aceptan desde hoy hasta
+// hoy + 30 días, así que estas pruebas no pueden usar fechas fijas.
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+/** 'YYYY-MM-DD' de hoy + `dias` en Bogotá (UTC−5 todo el año). */
+export function fechaBogota(dias = 0): string {
+  return new Date(Date.now() - 5 * 60 * 60 * 1000 + dias * DIA_MS).toISOString().slice(0, 10);
+}
+
+/** 0 = domingo … 6 = sábado, para una fecha 'YYYY-MM-DD'. */
+export function diaSemana(fecha: string): number {
+  return new Date(`${fecha}T12:00:00Z`).getUTCDay();
+}
+
+/** Primera fecha de lunes a sábado a partir de hoy + `minimoDias`. */
+export function diaHabilFuturo(minimoDias = 2): string {
+  for (let d = minimoDias; ; d++) {
+    const fecha = fechaBogota(d);
+    if (diaSemana(fecha) !== 0) return fecha;
+  }
+}
+
+/** Primer domingo a partir de hoy + `minimoDias` (día cerrado en los negocios de prueba). */
+export function domingoFuturo(minimoDias = 1): string {
+  for (let d = minimoDias; ; d++) {
+    const fecha = fechaBogota(d);
+    if (diaSemana(fecha) === 0) return fecha;
+  }
+}
+
+/** ('2026-12-11', '10:00') → '2026-12-11T10:00:00-05:00'. */
+export function instante(fecha: string, hhmm: string): string {
+  return `${fecha}T${hhmm}:00-05:00`;
+}
+
+/** Agrega un servicio al negocio de prueba y devuelve su id. */
+export async function crearServicio(
+  n: NegocioDePrueba,
+  datos: { nombre: string; duracionMin: number; precioCop?: number; activo?: boolean },
+): Promise<string> {
+  const { rows } = await bd().query<{ id: string }>(
+    `insert into public.servicios (negocio_id, nombre, precio_cop, duracion_min, activo)
+     values ($1, $2, $3, $4, $5) returning id`,
+    [n.negocioId, datos.nombre, datos.precioCop ?? 45000, datos.duracionMin, datos.activo ?? true],
+  );
+  return rows[0]!.id;
+}
+
+/** Inserta un bloqueo directamente. */
+export async function insertarBloqueo(n: NegocioDePrueba, inicio: string, fin: string): Promise<void> {
+  await bd().query(
+    `insert into public.bloqueos (negocio_id, profesional_id, rango)
+     values ($1, $2, tstzrange($3::timestamptz, $4::timestamptz, '[)'))`,
+    [n.negocioId, n.profesionalId, inicio, fin],
+  );
+}
+
+export interface DatosReserva {
+  inicio: string;
+  servicioId?: string;
+  enlace?: string;
+  nombre?: string;
+  whatsapp?: string;
+  aceptaPrivacidad?: boolean;
+  solicitudId?: string;
+}
+
+/** Llama a crear_reserva como lo hace la página pública. */
+export function reservar(cliente: SupabaseClient, n: NegocioDePrueba, d: DatosReserva) {
+  return cliente.rpc('crear_reserva', {
+    p_enlace: d.enlace ?? n.enlace,
+    p_servicio_id: d.servicioId ?? n.servicioId,
+    p_inicio: d.inicio,
+    p_nombre: d.nombre ?? 'Cliente de prueba',
+    p_whatsapp: d.whatsapp ?? '300 123 4567',
+    p_acepta_privacidad: d.aceptaPrivacidad ?? true,
+    p_solicitud_id: d.solicitudId ?? crypto.randomUUID(),
+  });
+}
+
 /** Ejecuta la promesa y devuelve el código SQLSTATE del error (o null si no falló). */
 export async function codigoDeError(promesa: Promise<unknown>): Promise<string | null> {
   try {
