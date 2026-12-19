@@ -83,14 +83,14 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T023 [P] [US1] Escribir `src/dominio/horario.test.ts`: `rangosSeCruzan` detecta rangos cruzados ('09:00–12:00' con '11:00–13:00'), acepta rangos que solo se tocan ('09:00–12:00' con '12:00–14:00') y una lista vacía o de un solo rango
-- [ ] T024 [P] [US1] Escribir `src/dominio/disponibilidad.test.ts` con un caso por criterio: (1) 9–12 y 30 min → 9:00…11:30; (2) cita 10:00–10:30 → sin 10:00; (3) 60 min → sin 11:30; (4) bloqueo 10–11 → nada que lo cruce; (6) `ahora` = 10:10 → nada antes de 10:30
-- [ ] T025 [US1] Agregar a `src/dominio/disponibilidad.test.ts` los casos límite: dos rangos 9–12 y 14–19 (US2-4: horas en ambos y ninguna entre 12 y 14), cruce parcial con una cita de 60 min, cita que no se parte entre mañana y tarde, rango que empieza a las 9:15 (9:15, 9:45…), día sin rangos (domingo cerrado) → lista vacía
+- [X] T023 [P] [US1] Escribir `src/dominio/horario.test.ts`: `rangosSeCruzan` detecta rangos cruzados ('09:00–12:00' con '11:00–13:00'), acepta rangos que solo se tocan ('09:00–12:00' con '12:00–14:00') y una lista vacía o de un solo rango
+- [X] T024 [P] [US1] Escribir `src/dominio/disponibilidad.test.ts` con un caso por criterio: (1) 9–12 y 30 min → 9:00…11:30; (2) cita 10:00–10:30 → sin 10:00; (3) 60 min → sin 11:30; (4) bloqueo 10–11 → nada que lo cruce; (6) `ahora` = 10:10 → nada antes de 10:30
+- [X] T025 [US1] Agregar a `src/dominio/disponibilidad.test.ts` los casos límite: dos rangos 9–12 y 14–19 (US2-4: horas en ambos y ninguna entre 12 y 14), cruce parcial con una cita de 60 min, cita que no se parte entre mañana y tarde, rango que empieza a las 9:15 (9:15, 9:45…), día sin rangos (domingo cerrado) → lista vacía
 
 ### Implementación
 
-- [ ] T026 [US1] Implementar `rangosSeCruzan` en `src/dominio/horario.ts` hasta que pase T023
-- [ ] T027 [US1] Implementar `calcularHorasDisponibles` en `src/dominio/disponibilidad.ts` hasta que pasen T024 y T025
+- [X] T026 [US1] Implementar `rangosSeCruzan` en `src/dominio/horario.ts` hasta que pase T023
+- [X] T027 [US1] Implementar `calcularHorasDisponibles` en `src/dominio/disponibilidad.ts` hasta que pasen T024 y T025
 
 **Checkpoint**: casos 1, 2, 3, 4 y 6 en verde con `npm test`.
 
