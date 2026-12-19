@@ -10,11 +10,12 @@ import { MensajeError } from '../../componentes/MensajeError';
 import { useNegocio } from '../../componentes/RutaProtegida';
 import { fechaEnBogota, mediodiaEnBogota, sumarDias } from '../../dominio/fechas';
 import { formatearFecha, formatearHora } from '../../dominio/formato';
-import { etiquetaCita } from '../../dominio/resumen';
+import { etiquetaCita, resumenDelDia } from '../../dominio/resumen';
 import { agendaDelDia, type CitaAgenda } from '../../datos/panel';
 import { cerrarSesion } from '../../datos/sesion';
 import type { CodigoObtenido } from '../../datos/errores';
 import { EtiquetaEstado } from './EtiquetaEstado';
+import { TarjetaResumen } from './TarjetaResumen';
 
 type Carga = { tipo: 'cargando' } | { tipo: 'error'; codigo: CodigoObtenido } | { tipo: 'listo'; citas: CitaAgenda[] };
 
@@ -92,6 +93,7 @@ export default function PaginaAgenda() {
 
       {carga.tipo === 'cargando' && <Cargando texto="Cargando citas…" />}
       {carga.tipo === 'error' && <MensajeError codigo={carga.codigo} onReintentar={() => setIntento((i) => i + 1)} />}
+      {carga.tipo === 'listo' && <TarjetaResumen resumen={resumenDelDia(carga.citas, ahora)} />}
       {carga.tipo === 'listo' && carga.citas.length === 0 && (
         <p className="rounded-xl bg-slate-100 p-4 text-slate-700">No tienes citas este día.</p>
       )}

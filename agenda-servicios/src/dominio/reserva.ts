@@ -1,5 +1,5 @@
 /** Datos del formulario de reserva (FR-017 a FR-019) y mensaje de confirmación (FR-022). */
-import { formatearFecha, formatearHora } from './formato';
+import { aLaHora, formatearFecha } from './formato';
 import { normalizarWhatsapp } from './whatsapp';
 
 export type CampoReserva = 'nombre' | 'whatsapp' | 'privacidad';
@@ -35,7 +35,5 @@ export function validarDatosReserva(d: {
 
 /** 'Tu cita de Corte clásico en Barbería El Parche es el viernes 11 de diciembre a las 3:00 p. m.' */
 export function mensajeConfirmacion(r: { negocio: string; servicio: string; inicio: Date }): string {
-  const hora = formatearHora(r.inicio);
-  const articulo = hora.startsWith('1:') ? 'a la' : 'a las';
-  return `Tu cita de ${r.servicio} en ${r.negocio} es el ${formatearFecha(r.inicio)} ${articulo} ${hora}`;
+  return `Tu cita de ${r.servicio} en ${r.negocio} es el ${formatearFecha(r.inicio)} ${aLaHora(r.inicio)}`;
 }

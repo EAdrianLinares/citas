@@ -161,15 +161,15 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T053 [P] [US5] Agregar a `src/dominio/whatsapp.test.ts` las pruebas de `enlaceWhatsapp`: URL `https://wa.me/573001234567?text=…`, texto codificado, mensajes de "confirmar" y "recordar" con negocio, cliente, servicio, día y hora en formato colombiano
-- [ ] T054 [P] [US6] Agregar a `src/dominio/resumen.test.ts` las pruebas de `resumenDelDia`: escenario US6-1 (5 citas, 3 atendidas de $30.000, 1 no llegó → total $90.000), US6-2 (cancelada no cuenta) y US6-3 ("Sin marcar" no suma al total)
+- [X] T053 [P] [US5] Agregar a `src/dominio/whatsapp.test.ts` las pruebas de `enlaceWhatsapp`: URL `https://wa.me/573001234567?text=…`, texto codificado, mensajes de "confirmar" y "recordar" con negocio, cliente, servicio, día y hora en formato colombiano
+- [X] T054 [P] [US6] Agregar a `src/dominio/resumen.test.ts` las pruebas de `resumenDelDia`: escenario US6-1 (5 citas, 3 atendidas de $30.000, 1 no llegó → total $90.000), US6-2 (cancelada no cuenta) y US6-3 ("Sin marcar" no suma al total)
 
 ### Implementación
 
-- [ ] T055 [P] [US5] Implementar `enlaceWhatsapp` en `src/dominio/whatsapp.ts` hasta que pase T053
-- [ ] T056 [P] [US6] Implementar `resumenDelDia` en `src/dominio/resumen.ts` hasta que pase T054
-- [ ] T057 [US5] Agregar en `src/paginas/panel/PaginaCita.tsx` los botones "Confirmar por WhatsApp" y "Recordar por WhatsApp" (se ocultan si los datos del cliente fueron borrados)
-- [ ] T058 [US6] Crear `src/paginas/panel/TarjetaResumen.tsx` (citas, atendidas, no llegó, sin marcar, total en pesos) y mostrarla arriba de la agenda en `src/paginas/panel/PaginaAgenda.tsx`
+- [X] T055 [P] [US5] Implementar `enlaceWhatsapp` en `src/dominio/whatsapp.ts` hasta que pase T053
+- [X] T056 [P] [US6] Implementar `resumenDelDia` en `src/dominio/resumen.ts` hasta que pase T054
+- [X] T057 [US5] Agregar en `src/paginas/panel/PaginaCita.tsx` los botones "Confirmar por WhatsApp" y "Recordar por WhatsApp" (se ocultan si los datos del cliente fueron borrados)
+- [X] T058 [US6] Crear `src/paginas/panel/TarjetaResumen.tsx` (citas, atendidas, no llegó, sin marcar, total en pesos) y mostrarla arriba de la agenda en `src/paginas/panel/PaginaAgenda.tsx`
 
 **Checkpoint**: flujo diario completo del profesional con datos de prueba.
 

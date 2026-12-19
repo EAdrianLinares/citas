@@ -38,3 +38,9 @@ export function formatearFechaCorta(instante: Date): string {
   const mes = sinPunto(format(instante, 'MMM', { in: enBogota, locale: es }));
   return `${dia} ${format(instante, 'd', { in: enBogota })} ${mes}`;
 }
+
+/** 'a las 3:00 p. m.', o 'a la 1:00 p. m.' para la una, en hora de Colombia. */
+export function aLaHora(instante: Date): string {
+  const hora = formatearHora(instante);
+  return `${hora.startsWith('1:') ? 'a la' : 'a las'} ${hora}`;
+}

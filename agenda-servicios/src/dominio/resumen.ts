@@ -19,3 +19,32 @@ export function etiquetaCita(cita: { estado: Estado; fin: Date }, ahora: Date): 
   }
   return ETIQUETAS[cita.estado];
 }
+
+export interface ResumenDia {
+  citas: number;
+  atendidas: number;
+  noLlego: number;
+  sinMarcar: number;
+  totalCop: number;
+}
+
+/**
+ * Resumen del día (FR-027): las canceladas no cuentan; el total suma el precio guardado de las
+ * atendidas; "Sin marcar" = reservadas cuya hora de fin ya pasó (no suman al total).
+ */
+export function resumenDelDia(citas: { estado: Estado; precioCop: number; fin: Date }[], ahora: Date): ResumenDia {
+  const resumen: ResumenDia = { citas: 0, atendidas: 0, noLlego: 0, sinMarcar: 0, totalCop: 0 };
+  for (const cita of citas) {
+    if (cita.estado === 'cancelada') continue;
+    resumen.citas++;
+    if (cita.estado === 'atendida') {
+      resumen.atendidas++;
+      resumen.totalCop += cita.precioCop;
+    } else if (cita.estado === 'no_llego') {
+      resumen.noLlego++;
+    } else if (etiquetaCita(cita, ahora) === 'Sin marcar') {
+      resumen.sinMarcar++;
+    }
+  }
+  return resumen;
+}

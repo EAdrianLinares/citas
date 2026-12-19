@@ -8,9 +8,11 @@ import { Link, useParams } from 'react-router';
 import { Boton } from '../../componentes/Boton';
 import { Cargando } from '../../componentes/Cargando';
 import { MensajeError } from '../../componentes/MensajeError';
+import { useNegocio } from '../../componentes/RutaProtegida';
 import { fechaEnBogota } from '../../dominio/fechas';
 import { formatearFecha, formatearHora, formatearPesos } from '../../dominio/formato';
 import { etiquetaCita, type Estado } from '../../dominio/resumen';
+import { enlaceWhatsapp } from '../../dominio/whatsapp';
 import { borrarDatosCliente, cambiarEstado, obtenerCita, type CitaAgenda } from '../../datos/panel';
 import type { CodigoObtenido } from '../../datos/errores';
 import { EtiquetaEstado } from './EtiquetaEstado';
@@ -33,6 +35,7 @@ const TEXTO_OK: Record<Estado, string> = {
 
 export default function PaginaCita() {
   const { id = '' } = useParams();
+  const negocio = useNegocio();
   const [carga, setCarga] = useState<Carga>({ tipo: 'cargando' });
   const [intento, setIntento] = useState(0);
   const [guardando, setGuardando] = useState(false);
@@ -169,6 +172,29 @@ export default function PaginaCita() {
         </div>
       ) : (
         <div className="flex flex-col gap-2">
+          {cita.estado === 'reservada' && cita.cliente && cita.whatsapp && (
+            <div className="grid grid-cols-2 gap-2">
+              {(['confirmar', 'recordar'] as const).map((tipo) => (
+                <a
+                  key={tipo}
+                  href={enlaceWhatsapp(tipo, {
+                    whatsapp: cita.whatsapp!,
+                    cliente: cita.cliente!,
+                    negocio: negocio.nombre,
+                    servicio: cita.servicio,
+                    inicio: cita.inicio,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-3 py-3 text-center
+                    text-sm font-semibold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-4
+                    focus-visible:ring-marca-cian/60"
+                >
+                  {tipo === 'confirmar' ? 'Confirmar por WhatsApp' : 'Recordar por WhatsApp'}
+                </a>
+              ))}
+            </div>
+          )}
           {cita.estado !== 'atendida' && cita.estado !== 'cancelada' && (
             <Boton cargando={guardando} onClick={() => marcar('atendida')}>
               Atendido
