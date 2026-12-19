@@ -3,10 +3,11 @@
  * { ok: true, datos } o { ok: false, codigo } para que la pantalla muestre el mensaje claro.
  */
 import type { Rango } from '../dominio/disponibilidad';
-import { codigoDeError, type CodigoObtenido } from './errores';
+import { codigoDeError } from './errores';
+import type { Resultado } from './resultado';
 import { supabase } from './supabase';
 
-export type Resultado<T> = { ok: true; datos: T } | { ok: false; codigo: CodigoObtenido };
+export type { Resultado };
 
 export interface ServicioPublico {
   id: string;

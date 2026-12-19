@@ -22,6 +22,7 @@ const MENSAJES = {
   BLOQUEO_CON_CITAS: 'Hay una cita a las {hora} en ese rango. Cancélala antes de crear el bloqueo.',
   CITA_NO_EXISTE: 'No encontramos esa cita. Recarga la agenda.',
   DATOS_YA_BORRADOS: 'Los datos de este cliente ya fueron borrados.',
+  CREDENCIALES_INVALIDAS: 'El correo o la contraseña no coinciden. Revísalos e intenta de nuevo.',
   SIN_CONEXION: 'No hay conexión. Revisa tus datos o wifi e intenta de nuevo.',
 } as const;
 

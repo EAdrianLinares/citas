@@ -159,5 +159,6 @@ personales vencidos (FR-032) y devuelve cuántas citas anonimizó.
 | BLOQUEO_CON_CITAS | Hay una cita a las {hora} en ese rango. Cancélala antes de crear el bloqueo. |
 | CITA_NO_EXISTE | No encontramos esa cita. Recarga la agenda. |
 | DATOS_YA_BORRADOS | Los datos de este cliente ya fueron borrados. |
+| CREDENCIALES_INVALIDAS (Auth, al entrar) | El correo o la contraseña no coinciden. Revísalos e intenta de nuevo. |
 | (sin conexión) | No hay conexión. Revisa tus datos o wifi e intenta de nuevo. |
 | (otro) | Algo salió mal. Intenta de nuevo en un momento. |
