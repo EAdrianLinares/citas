@@ -118,7 +118,7 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 - [X] T036 [US1] Crear `supabase/migrations/0007_crear_reserva.sql` con `crear_reserva`: candado del profesional, validaciones en el orden de rpc.md, copia de servicio, precio y duración, y `23P01` → `HORA_NO_DISPONIBLE`, `GRANT EXECUTE` a `anon` y `authenticated`, hasta que pasen T031, T032 y T009 (data-model.md: `citas.rango`, `citas.precio_cop`, `citas.duracion_min`, `citas.servicio_nombre`, `citas.cliente_whatsapp`, `citas.privacidad_aceptada_en`, `citas.solicitud_id`)
 - [X] T037 [US1] Crear `src/datos/publico.ts` con funciones tipadas para las tres funciones públicas que devuelven `{ ok, datos }` o `{ ok: false, codigo }`
 - [X] T038 [US1] Crear `src/paginas/publico/PaginaNegocio.tsx`: nombre del negocio, lista de servicios con precio y duración, mensaje claro si no hay servicios u horario, y pie "Hecho con Negocio al Clic"
-- [X] T039 [US1] Crear `src/paginas/publico/SelectorDia.tsx` (hoy a 30 días, en hora de Colombia) y `src/paginas/publico/ListaHoras.tsx` (llama a `disponibilidad_publica` y usa `calcularHorasDisponibles` con el `ahora` del servidor; estado "No hay horas disponibles este día")
+- [X] T039 [US1] Crear `src/paginas/publico/SelectorDia.tsx` (hoy a 30 días, en hora de Colombia; desde 2026-12-22, hoy + 5 días en cuadrícula, migración 0010) y `src/paginas/publico/ListaHoras.tsx` (llama a `disponibilidad_publica` y usa `calcularHorasDisponibles` con el `ahora` del servidor; estado "No hay horas disponibles este día")
 - [X] T040 [US1] Crear `src/paginas/publico/FormularioReserva.tsx`: nombre, WhatsApp, casilla del aviso con enlace a `/privacidad`, `solicitud_id` por intento, botón desactivado mientras envía, reintento seguro y, si llega `HORA_NO_DISPONIBLE`, mensaje y horas recargadas
 - [X] T041 [US1] Crear `src/paginas/publico/ConfirmacionReserva.tsx` con "Tu cita quedó reservada", día, hora y servicio, y conectar el flujo servicio → día → hora → datos → confirmación en `PaginaNegocio.tsx`
 - [X] T042 [P] [US1] Crear `src/paginas/publico/PaginaPrivacidad.tsx` con el texto base del aviso (Ley 1581): datos pedidos, finalidad, responsable (el negocio) y encargado (Negocio al Clic), borrado a los 6 meses y derecho a pedir el borrado al negocio
@@ -183,20 +183,20 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T059 [P] [US2] Escribir `src/dominio/enlace.test.ts`: `crearEnlace('Barbería El Parche') === 'barberia-el-parche'`, quita tildes, ñ y símbolos, recorta a 50; `esEnlaceValido`; los enlaces reservados de [contracts/rutas.md](./contracts/rutas.md) no son válidos; agregar en `tests/bd/negocio.test.ts` una prueba de que `ENLACES_RESERVADOS` coincide con la tabla `enlaces_reservados`
-- [ ] T060 [P] [US2] Escribir `tests/bd/negocio.test.ts`: `crear_negocio` crea negocio y un profesional (US2-1); `ENLACE_EN_USO` con sugerencia y `enlace_disponible` (US2-2); `YA_TIENE_NEGOCIO`, `ENLACE_RESERVADO`, `ENLACE_INVALIDO`; editar el enlace con `update` a uno usado → `ENLACE_EN_USO` y a uno reservado → `ENLACE_RESERVADO`
-- [ ] T061 [P] [US2] Escribir `tests/bd/configuracion.test.ts`: crear, editar y desactivar servicios con RLS (US2-3); reemplazar rangos de un día y rechazo de rangos cruzados (US2-4); `negocio_publico` sin servicios activos o sin horario → `tiene_horario` falso o lista vacía (US2-5)
+- [X] T059 [P] [US2] Escribir `src/dominio/enlace.test.ts`: `crearEnlace('Barbería El Parche') === 'barberia-el-parche'`, quita tildes, ñ y símbolos, recorta a 50; `esEnlaceValido`; los enlaces reservados de [contracts/rutas.md](./contracts/rutas.md) no son válidos; agregar en `tests/bd/negocio.test.ts` una prueba de que `ENLACES_RESERVADOS` coincide con la tabla `enlaces_reservados`
+- [X] T060 [P] [US2] Escribir `tests/bd/negocio.test.ts`: `crear_negocio` crea negocio y un profesional (US2-1); `ENLACE_EN_USO` con sugerencia y `enlace_disponible` (US2-2); `YA_TIENE_NEGOCIO`, `ENLACE_RESERVADO`, `ENLACE_INVALIDO`; editar el enlace con `update` a uno usado → `ENLACE_EN_USO` y a uno reservado → `ENLACE_RESERVADO`
+- [X] T061 [P] [US2] Escribir `tests/bd/configuracion.test.ts`: crear, editar y desactivar servicios con RLS (US2-3); reemplazar rangos de un día y rechazo de rangos cruzados (US2-4); `negocio_publico` sin servicios activos o sin horario → `tiene_horario` falso o lista vacía (US2-5)
 
 ### Implementación
 
-- [ ] T062 [P] [US2] Implementar `src/dominio/enlace.ts` hasta que pase T059
-- [ ] T063 [US2] Crear `supabase/migrations/0009_negocio.sql` con `crear_negocio` (`GRANT EXECUTE` solo a `authenticated`) y `enlace_disponible` (a `anon` y `authenticated`), ambas leyendo la tabla `enlaces_reservados`, hasta que pasen T060 y T009 (data-model.md: `enlaces_reservados.enlace`; `negocios.dueno_id`, `negocios.nombre`, `negocios.enlace`; `profesionales.nombre`)
-- [ ] T064 [US2] Crear `src/paginas/cuenta/PaginaRegistro.tsx`: correo (escrito dos veces y deben coincidir), contraseña, nombre del negocio y enlace sugerido editable con disponibilidad en vivo; el registro abre sesión de inmediato (sin confirmación de correo, [research.md](./research.md) R11b), llama a `crear_negocio` y lleva a `/panel`
-- [ ] T065 [P] [US2] Crear `src/paginas/cuenta/PaginaRecuperar.tsx` (pedir correo y fijar nueva contraseña al volver del enlace) y ajustar `src/componentes/RutaProtegida.tsx` para llevar a `/registro` si la cuenta no tiene negocio
-- [ ] T066 [US2] Agregar a `src/datos/panel.ts` servicios (listar, crear, editar, desactivar) y horario (leer, reemplazar rangos de un día) hasta que pase T061
-- [ ] T067 [US2] Crear `src/paginas/panel/PaginaServicios.tsx`: lista "Nombre · $30.000 · 30 min", formulario con validación de precio y duración, desactivar (data-model.md: `servicios.nombre`, `servicios.precio_cop`, `servicios.duracion_min`, `servicios.activo`)
-- [ ] T068 [US2] Crear `src/paginas/panel/PaginaHorario.tsx`: cada día abierto o cerrado, agregar y quitar rangos, aviso si se cruzan usando `rangosSeCruzan` (data-model.md: `horario_semanal.dia_semana`, `horario_semanal.rango`)
-- [ ] T069 [P] [US2] Crear `src/paginas/panel/PaginaMiNegocio.tsx` (ruta `/panel/negocio`: editar nombre y enlace con disponibilidad en vivo; antes de guardar un enlace nuevo mostrar "Tu enlace anterior dejará de funcionar. Comparte el nuevo con tus clientes." y pedir confirmación; copiar y compartir el enlace) y `src/paginas/PaginaInicio.tsx` (ruta `/` con "Crear mi agenda" y "Entrar")
+- [X] T062 [P] [US2] Implementar `src/dominio/enlace.ts` hasta que pase T059
+- [X] T063 [US2] Crear `supabase/migrations/0009_negocio.sql` con `crear_negocio` (`GRANT EXECUTE` solo a `authenticated`) y `enlace_disponible` (a `anon` y `authenticated`), ambas leyendo la tabla `enlaces_reservados`, hasta que pasen T060 y T009 (data-model.md: `enlaces_reservados.enlace`; `negocios.dueno_id`, `negocios.nombre`, `negocios.enlace`; `profesionales.nombre`)
+- [X] T064 [US2] Crear `src/paginas/cuenta/PaginaRegistro.tsx`: correo (escrito dos veces y deben coincidir), contraseña, nombre del negocio y enlace sugerido editable con disponibilidad en vivo; el registro abre sesión de inmediato (sin confirmación de correo, [research.md](./research.md) R11b), llama a `crear_negocio` y lleva a `/panel`
+- [X] T065 [P] [US2] Crear `src/paginas/cuenta/PaginaRecuperar.tsx` (pedir correo y fijar nueva contraseña al volver del enlace) y ajustar `src/componentes/RutaProtegida.tsx` para llevar a `/registro` si la cuenta no tiene negocio
+- [X] T066 [US2] Agregar a `src/datos/panel.ts` servicios (listar, crear, editar, desactivar) y horario (leer, reemplazar rangos de un día) hasta que pase T061
+- [X] T067 [US2] Crear `src/paginas/panel/PaginaServicios.tsx`: lista "Nombre · $30.000 · 30 min", formulario con validación de precio y duración, desactivar (data-model.md: `servicios.nombre`, `servicios.precio_cop`, `servicios.duracion_min`, `servicios.activo`)
+- [X] T068 [US2] Crear `src/paginas/panel/PaginaHorario.tsx`: cada día abierto o cerrado, agregar y quitar rangos, aviso si se cruzan usando `rangosSeCruzan` (data-model.md: `horario_semanal.dia_semana`, `horario_semanal.rango`)
+- [X] T069 [P] [US2] Crear `src/paginas/panel/PaginaMiNegocio.tsx` (ruta `/panel/negocio`: editar nombre y enlace con disponibilidad en vivo; antes de guardar un enlace nuevo mostrar "Tu enlace anterior dejará de funcionar. Comparte el nuevo con tus clientes." y pedir confirmación; copiar y compartir el enlace) y `src/paginas/PaginaInicio.tsx` (ruta `/` con "Crear mi agenda" y "Entrar")
 
 **Checkpoint**: un negocio real puede registrarse y recibir reservas sin datos de prueba.
 
@@ -216,7 +216,7 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 ### Implementación
 
 - [ ] T072 [US4] Implementar `rangoDiaCompleto` en `src/dominio/horario.ts` hasta que pase T070
-- [ ] T073 [US4] Crear `supabase/migrations/0010_disparador_bloqueos.sql`: disparador `BEFORE INSERT OR UPDATE` con el candado del profesional que rechaza cruces con citas activas, hasta que pase T071 (data-model.md: `bloqueos.rango`)
+- [ ] T073 [US4] Crear `supabase/migrations/0011_disparador_bloqueos.sql`: disparador `BEFORE INSERT OR UPDATE` con el candado del profesional que rechaza cruces con citas activas, hasta que pase T071 (data-model.md: `bloqueos.rango`)
 - [ ] T074 [US4] Agregar a `src/datos/panel.ts` listar, crear y eliminar bloqueos
 - [ ] T075 [US4] Crear `src/paginas/panel/PaginaBloqueos.tsx`: fecha, "día completo" o rango de horas, nota opcional, lista de próximos bloqueos y botón eliminar (data-model.md: `bloqueos.nota`)
 
@@ -229,10 +229,11 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 **Purpose**: borrado automático de datos, rendimiento, revisión y publicación.
 
 - [ ] T076 Escribir `tests/bd/purga.test.ts`: `purgar_datos_vencidos` anonimiza un WhatsApp cuya última cita terminó hace más de 6 meses y no toca a uno con una cita reciente (FR-032)
-- [ ] T077 Crear `supabase/migrations/0011_purga_datos.sql`: extensión `pg_cron`, `purgar_datos_vencidos()` sin `GRANT EXECUTE` a ningún rol de clientes y trabajo diario a las 08:00 UTC, hasta que pasen T076 y T009 (data-model.md: `citas.datos_borrados_en`)
+- [ ] T077 Crear `supabase/migrations/0012_purga_datos.sql`: extensión `pg_cron`, `purgar_datos_vencidos()` sin `GRANT EXECUTE` a ningún rol de clientes y trabajo diario a las 08:00 UTC, hasta que pasen T076 y T009 (data-model.md: `citas.datos_borrados_en`)
 - [ ] T078 [P] Medir el paquete de la página pública con `npm run build` y ajustar la carga diferida en `src/App.tsx` hasta quedar en ≤ 150 KB comprimido
 - [ ] T079 [P] Revisar todas las pantallas de `src/paginas/` a 360 px: textos en español claro, botones fáciles de tocar, contraste de la paleta, estados de carga y sin conexión
 - [ ] T080 Ejecutar los 13 escenarios de [quickstart.md](./quickstart.md) en local y anotar resultados en `specs/001-agenda-profesional-unico/checklists/validacion.md`
+- [ ] T082 Configurar un SMTP propio en Supabase (Authentication → Emails → SMTP Settings; p. ej. Resend o Brevo, plan gratis) con remitente del dominio `negocioalclic.com`, y probar "Olvidé mi contraseña" con un correo que no sea del equipo de Supabase. Motivo (hallazgo 2026-12-22): el correo por defecto de Supabase solo entrega a miembros del equipo de la organización y unos pocos por hora, así que FR-001 (recuperar contraseña) no funcionaría para profesionales reales
 - [ ] T081 Publicar: proyecto Supabase gratis (`npx supabase db push`), Vercel con variables y dominio `agenda.negocioalclic.com`, URLs de Auth y "Confirm email" desactivado; repetir escenarios 1, 3 y 9 en producción (pasos en quickstart.md, "Publicación")
 
 ---

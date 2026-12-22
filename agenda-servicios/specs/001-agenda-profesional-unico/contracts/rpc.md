@@ -33,8 +33,9 @@ regla global; se quita con `alter default privileges revoke execute on functions
 
 ### `enlace_disponible(p_enlace text) → jsonb`
 
-`{ "disponible": false, "sugerencia": "barberia-el-parche-2" }`. Revisa formato, la tabla
-`enlaces_reservados` y uso. Se usa en el registro y al editar el enlace.
+`{ "disponible": true }` o `{ "disponible": false, "motivo": "ENLACE_EN_USO", "sugerencia": "barberia-el-parche-2" }`.
+Revisa formato (`motivo`: `ENLACE_INVALIDO`, sin sugerencia), la tabla `enlaces_reservados`
+(`ENLACE_RESERVADO`) y uso (`ENLACE_EN_USO`). Se usa en el registro y al editar el enlace.
 
 ### `negocio_publico(p_enlace text) → jsonb`
 
@@ -70,7 +71,7 @@ teléfonos.
 ```
 
 - `ocupados` = citas no canceladas que tocan ese día.
-- Errores: `NEGOCIO_NO_EXISTE`, `FECHA_FUERA_DE_RANGO` (antes de hoy o después de hoy + 30 días).
+- Errores: `NEGOCIO_NO_EXISTE`, `FECHA_FUERA_DE_RANGO` (antes de hoy o después de hoy + 5 días).
 
 ### `crear_reserva(p_enlace text, p_servicio_id uuid, p_inicio timestamptz, p_nombre text, p_whatsapp text, p_acepta_privacidad boolean, p_solicitud_id uuid) → jsonb`
 
@@ -82,7 +83,7 @@ Crea la cita. Valida todo de nuevo en la base, bajo el candado del profesional, 
 4. `p_acepta_privacidad = true` → `PRIVACIDAD_NO_ACEPTADA`.
 5. Si `p_solicitud_id` ya existe → devuelve esa cita (sin error).
 6. `p_inicio > now()` → `HORA_PASADA`.
-7. Fecha local entre hoy y hoy + 30 días → `FECHA_FUERA_DE_RANGO`.
+7. Fecha local entre hoy y hoy + 5 días → `FECHA_FUERA_DE_RANGO`.
 8. `p_inicio` está en la cuadrícula de 30 min de un rango de atención y `inicio + duración` cabe
    dentro de ese mismo rango → `FUERA_DE_HORARIO`.
 9. No cruza bloqueos → `HORA_NO_DISPONIBLE`.
@@ -109,8 +110,8 @@ Respuesta:
 ### `crear_negocio(p_nombre text, p_enlace text) → jsonb`
 
 Crea negocio y su único profesional en una transacción. Devuelve `{ "negocio_id", "enlace" }`.
-Errores: `YA_TIENE_NEGOCIO`, `ENLACE_INVALIDO`, `ENLACE_RESERVADO`, `ENLACE_EN_USO` (con
-sugerencia), `DATOS_INVALIDOS`.
+Errores: `YA_TIENE_NEGOCIO`, `ENLACE_INVALIDO`, `ENLACE_RESERVADO`, `ENLACE_EN_USO` (la
+sugerencia va en el detalle del error), `DATOS_INVALIDOS`.
 
 ### `borrar_datos_cliente(p_cita_id uuid) → jsonb`
 
@@ -147,7 +148,7 @@ personales vencidos (FR-032) y devuelve cuántas citas anonimizó.
 | DATOS_INVALIDOS | Revisa tu nombre y tu número de WhatsApp (10 dígitos, empieza por 3). |
 | PRIVACIDAD_NO_ACEPTADA | Para reservar, acepta el aviso de privacidad. |
 | HORA_PASADA | Esa hora ya pasó. Escoge otra. |
-| FECHA_FUERA_DE_RANGO | Solo puedes reservar desde hoy hasta 30 días adelante. |
+| FECHA_FUERA_DE_RANGO | Solo puedes reservar desde hoy hasta 5 días adelante. |
 | FUERA_DE_HORARIO | Esa hora ya no está en el horario de atención. Escoge otra. |
 | HORA_NO_DISPONIBLE | Esa hora ya no está disponible. Escoge otra. |
 | LIMITE_CITAS | Ya tienes 2 citas reservadas en este negocio. Si necesitas otra, escríbele por WhatsApp. |
@@ -159,6 +160,10 @@ personales vencidos (FR-032) y devuelve cuántas citas anonimizó.
 | BLOQUEO_CON_CITAS | Hay una cita a las {hora} en ese rango. Cancélala antes de crear el bloqueo. |
 | CITA_NO_EXISTE | No encontramos esa cita. Recarga la agenda. |
 | DATOS_YA_BORRADOS | Los datos de este cliente ya fueron borrados. |
+| CUENTA_YA_EXISTE (Auth, al registrarse) | Ya existe una cuenta con ese correo. Entra o recupera tu contraseña. |
+| CLAVE_DEBIL (Auth, al registrarse o cambiarla) | La contraseña debe tener al menos 6 caracteres. |
+| DEMASIADOS_CORREOS (Auth, límite de envío de correos) | Ya enviamos un correo hace poco. Espera unos minutos e intenta de nuevo. |
+| CORREO_SIN_CONFIRMAR (Auth, al entrar con "Confirm email" activo) | Primero confirma tu correo con el enlace que te enviamos. |
 | CREDENCIALES_INVALIDAS (Auth, al entrar) | El correo o la contraseña no coinciden. Revísalos e intenta de nuevo. |
 | (sin conexión) | No hay conexión. Revisa tus datos o wifi e intenta de nuevo. |
 | (otro) | Algo salió mal. Intenta de nuevo en un momento. |

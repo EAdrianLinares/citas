@@ -11,7 +11,8 @@ import {
   crearNegocioDePrueba,
   crearServicio,
   diaHabilFuturo,
-  domingoFuturo,
+  DIAS_RESERVA,
+  domingoEnVentana,
   fechaBogota,
   insertarBloqueo,
   insertarCita,
@@ -101,8 +102,8 @@ describe('crear_reserva: reserva válida', () => {
     expect(rows).toHaveLength(1);
   });
 
-  it('se puede reservar hoy + 30 días', async () => {
-    const { error } = await reservar(anon, n, { inicio: instante(fechaBogota(30), '10:00'), whatsapp: '3110000002' });
+  it(`se puede reservar hoy + ${DIAS_RESERVA} días (FR-015)`, async () => {
+    const { error } = await reservar(anon, n, { inicio: instante(fechaBogota(DIAS_RESERVA), '10:00'), whatsapp: '3110000002' });
     // Si ese día es domingo la respuesta es FUERA_DE_HORARIO; lo que importa es que la fecha se acepta.
     expect(error?.message).not.toBe('FECHA_FUERA_DE_RANGO');
   });
@@ -153,8 +154,8 @@ describe('crear_reserva: códigos de error', () => {
     expect(await error({ inicio: instante(fechaBogota(-1), '10:00') })).toBe('HORA_PASADA');
   });
 
-  it('FECHA_FUERA_DE_RANGO: más de 30 días adelante', async () => {
-    expect(await error({ inicio: instante(fechaBogota(31), '10:00') })).toBe('FECHA_FUERA_DE_RANGO');
+  it(`FECHA_FUERA_DE_RANGO: más de ${DIAS_RESERVA} días adelante`, async () => {
+    expect(await error({ inicio: instante(fechaBogota(DIAS_RESERVA + 1), '10:00') })).toBe('FECHA_FUERA_DE_RANGO');
   });
 
   it('FUERA_DE_HORARIO: 11:30 con servicio de 60 min no cabe antes de las 12 (caso 3)', async () => {
@@ -166,7 +167,10 @@ describe('crear_reserva: códigos de error', () => {
     expect(await error({ inicio: instante(dia, '12:30') })).toBe('FUERA_DE_HORARIO');
     expect(await error({ inicio: instante(dia, '08:30') })).toBe('FUERA_DE_HORARIO');
     expect(await error({ inicio: instante(dia, '19:00') })).toBe('FUERA_DE_HORARIO');
-    expect(await error({ inicio: instante(domingoFuturo(), '10:00') })).toBe('FUERA_DE_HORARIO');
+  });
+
+  it.skipIf(domingoEnVentana() === null)('FUERA_DE_HORARIO: un domingo (cerrado)', async () => {
+    expect(await error({ inicio: instante(domingoEnVentana()!, '10:00') })).toBe('FUERA_DE_HORARIO');
   });
 
   it('HORA_NO_DISPONIBLE: dentro de un bloqueo o cruzándolo en parte (caso 4)', async () => {

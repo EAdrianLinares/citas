@@ -12,7 +12,8 @@ import {
   crearUsuario,
   bd,
   diaHabilFuturo,
-  domingoFuturo,
+  DIAS_RESERVA,
+  domingoEnVentana,
   fechaBogota,
   insertarBloqueo,
   insertarCita,
@@ -131,8 +132,8 @@ describe('disponibilidad_publica', () => {
     for (const r of (data as Disponibilidad).ocupados) expect(Object.keys(r).sort()).toEqual(['fin', 'inicio']);
   });
 
-  it('un domingo (cerrado) no tiene rangos de atención (US2-4)', async () => {
-    const d = (await consultar(domingoFuturo())).data as Disponibilidad;
+  it.skipIf(domingoEnVentana() === null)('un domingo (cerrado) no tiene rangos de atención (US2-4)', async () => {
+    const d = (await consultar(domingoEnVentana()!)).data as Disponibilidad;
     expect(d.rangos_atencion).toEqual([]);
   });
 
@@ -141,14 +142,14 @@ describe('disponibilidad_publica', () => {
     expect(Math.abs(new Date(d.ahora).getTime() - Date.now())).toBeLessThan(2 * 60 * 1000);
   });
 
-  it('acepta hoy y hoy + 30 días', async () => {
+  it(`acepta hoy y hoy + ${DIAS_RESERVA} días (FR-015)`, async () => {
     expect((await consultar(fechaBogota(0))).error).toBeNull();
-    expect((await consultar(fechaBogota(30))).error).toBeNull();
+    expect((await consultar(fechaBogota(DIAS_RESERVA))).error).toBeNull();
   });
 
-  it('rechaza ayer y hoy + 31 días con FECHA_FUERA_DE_RANGO', async () => {
+  it(`rechaza ayer y hoy + ${DIAS_RESERVA + 1} días con FECHA_FUERA_DE_RANGO`, async () => {
     expect((await consultar(fechaBogota(-1))).error?.message).toBe('FECHA_FUERA_DE_RANGO');
-    expect((await consultar(fechaBogota(31))).error?.message).toBe('FECHA_FUERA_DE_RANGO');
+    expect((await consultar(fechaBogota(DIAS_RESERVA + 1))).error?.message).toBe('FECHA_FUERA_DE_RANGO');
   });
 
   it('un enlace que no existe responde NEGOCIO_NO_EXISTE', async () => {

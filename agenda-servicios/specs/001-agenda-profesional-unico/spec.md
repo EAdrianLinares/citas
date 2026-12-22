@@ -284,7 +284,9 @@ correctos.
   no cancelada (reservada, atendida o "no llegó"), ni con un bloqueo. Las citas canceladas no
   ocupan horario.
 - **FR-014**: En el día actual no DEBEN ofrecerse horas cuyo inicio ya pasó.
-- **FR-015**: El cliente DEBE poder consultar y reservar desde hoy hasta 30 días hacia adelante.
+- **FR-015**: El cliente DEBE poder consultar y reservar desde hoy hasta 5 días hacia adelante
+  (hoy y los 5 días siguientes). Cambiado de 30 a 5 días el 2026-12-22 a pedido del usuario: el
+  cliente ve los días sin deslizar y el profesional no compromete agenda tan lejana.
 - **FR-016**: Todas las horas DEBEN calcularse, guardarse y mostrarse en hora de Colombia
   (America/Bogota), sin importar la zona horaria del dispositivo.
 
@@ -397,7 +399,7 @@ correctos.
   cuentan desde ese inicio (9:15, 9:45…).
 - No hay tiempo de descanso automático entre citas; si el profesional lo necesita, lo maneja con
   la duración del servicio o con bloqueos.
-- El cliente puede reservar desde ahora hasta 30 días hacia adelante y no hay anticipación mínima
+- El cliente puede reservar desde ahora hasta 5 días hacia adelante y no hay anticipación mínima
   más allá de que la hora no haya pasado.
 - El cliente no puede cancelar ni cambiar su cita desde la página; lo coordina por WhatsApp con el
   profesional, quien la cancela en su agenda.

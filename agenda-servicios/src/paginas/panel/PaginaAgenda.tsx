@@ -16,6 +16,7 @@ import { cerrarSesion } from '../../datos/sesion';
 import type { CodigoObtenido } from '../../datos/errores';
 import { EtiquetaEstado } from './EtiquetaEstado';
 import { TarjetaResumen } from './TarjetaResumen';
+import { MenuPanel } from './EncabezadoPanel';
 
 type Carga = { tipo: 'cargando' } | { tipo: 'error'; codigo: CodigoObtenido } | { tipo: 'listo'; citas: CitaAgenda[] };
 
@@ -60,6 +61,8 @@ export default function PaginaAgenda() {
           Salir
         </button>
       </header>
+
+      <MenuPanel />
 
       <nav aria-label="Cambiar de día" className="flex items-center justify-between gap-2 rounded-xl bg-slate-100 p-2">
         <button

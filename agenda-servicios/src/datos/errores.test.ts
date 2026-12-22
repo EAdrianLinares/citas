@@ -27,3 +27,24 @@ describe('codigoDeError', () => {
     expect(codigoDeError(null)).toBe('DESCONOCIDO');
   });
 });
+
+describe('errores de Auth', () => {
+  it('el límite de envío de correos es DEMASIADOS_CORREOS', () => {
+    expect(codigoDeError({ message: 'email rate limit exceeded', code: 'over_email_send_rate_limit' })).toBe('DEMASIADOS_CORREOS');
+    expect(
+      codigoDeError({ message: 'For security purposes, you can only request this after 42 seconds.', code: 'over_email_send_rate_limit' }),
+    ).toBe('DEMASIADOS_CORREOS');
+    expect(codigoDeError({ message: 'Too many requests', code: 'over_request_rate_limit' })).toBe('DEMASIADOS_CORREOS');
+  });
+
+  it('entrar sin confirmar el correo es CORREO_SIN_CONFIRMAR', () => {
+    expect(codigoDeError({ message: 'Email not confirmed', code: 'email_not_confirmed' })).toBe('CORREO_SIN_CONFIRMAR');
+  });
+});
+
+describe('solicitudes que no responden', () => {
+  it('una solicitud cortada por tiempo es SIN_CONEXION', () => {
+    expect(codigoDeError({ name: 'TimeoutError', message: 'signal timed out' })).toBe('SIN_CONEXION');
+    expect(codigoDeError({ message: 'AbortError: The operation was aborted.', code: '20' })).toBe('SIN_CONEXION');
+  });
+});

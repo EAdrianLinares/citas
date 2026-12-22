@@ -9,7 +9,7 @@ const MENSAJES = {
   DATOS_INVALIDOS: 'Revisa tu nombre y tu número de WhatsApp (10 dígitos, empieza por 3).',
   PRIVACIDAD_NO_ACEPTADA: 'Para reservar, acepta el aviso de privacidad.',
   HORA_PASADA: 'Esa hora ya pasó. Escoge otra.',
-  FECHA_FUERA_DE_RANGO: 'Solo puedes reservar desde hoy hasta 30 días adelante.',
+  FECHA_FUERA_DE_RANGO: 'Solo puedes reservar desde hoy hasta 5 días adelante.',
   FUERA_DE_HORARIO: 'Esa hora ya no está en el horario de atención. Escoge otra.',
   HORA_NO_DISPONIBLE: 'Esa hora ya no está disponible. Escoge otra.',
   LIMITE_CITAS:
@@ -22,6 +22,10 @@ const MENSAJES = {
   BLOQUEO_CON_CITAS: 'Hay una cita a las {hora} en ese rango. Cancélala antes de crear el bloqueo.',
   CITA_NO_EXISTE: 'No encontramos esa cita. Recarga la agenda.',
   DATOS_YA_BORRADOS: 'Los datos de este cliente ya fueron borrados.',
+  CUENTA_YA_EXISTE: 'Ya existe una cuenta con ese correo. Entra o recupera tu contraseña.',
+  CLAVE_DEBIL: 'La contraseña debe tener al menos 6 caracteres.',
+  DEMASIADOS_CORREOS: 'Ya enviamos un correo hace poco. Espera unos minutos e intenta de nuevo.',
+  CORREO_SIN_CONFIRMAR: 'Primero confirma tu correo con el enlace que te enviamos.',
   CREDENCIALES_INVALIDAS: 'El correo o la contraseña no coinciden. Revísalos e intenta de nuevo.',
   SIN_CONEXION: 'No hay conexión. Revisa tus datos o wifi e intenta de nuevo.',
 } as const;

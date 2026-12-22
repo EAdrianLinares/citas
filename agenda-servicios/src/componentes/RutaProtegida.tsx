@@ -1,6 +1,6 @@
 /**
- * Puerta del panel: sin sesión lleva a /entrar; con sesión carga el negocio de la cuenta y lo
- * comparte con las pantallas del panel (contracts/rutas.md).
+ * Puerta del panel: sin sesión lleva a /entrar; con sesión pero sin negocio, a /registro; con
+ * negocio, lo comparte con las pantallas del panel (contracts/rutas.md).
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
@@ -9,13 +9,20 @@ import type { CodigoObtenido } from '../datos/errores';
 import { Cargando } from './Cargando';
 import { MensajeError } from './MensajeError';
 
-const NegocioContexto = createContext<NegocioDelUsuario | null>(null);
+const NegocioContexto = createContext<{ negocio: NegocioDelUsuario; recargar: () => void } | null>(null);
 
 /** Negocio del profesional con sesión. Solo dentro de <RutaProtegida>. */
 export function useNegocio(): NegocioDelUsuario {
-  const negocio = useContext(NegocioContexto);
-  if (!negocio) throw new Error('useNegocio se usa fuera de RutaProtegida');
-  return negocio;
+  const valor = useContext(NegocioContexto);
+  if (!valor) throw new Error('useNegocio se usa fuera de RutaProtegida');
+  return valor.negocio;
+}
+
+/** Vuelve a leer el negocio (p. ej. después de cambiar nombre o enlace). */
+export function useRecargarNegocio(): () => void {
+  const valor = useContext(NegocioContexto);
+  if (!valor) throw new Error('useRecargarNegocio se usa fuera de RutaProtegida');
+  return valor.recargar;
 }
 
 type Carga =
@@ -33,7 +40,6 @@ export function RutaProtegida({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!usuarioId) return;
     let vigente = true;
-    setCarga({ tipo: 'cargando' });
     negocioDelUsuario().then((r) => {
       if (vigente) setCarga(r.ok ? { tipo: 'listo', negocio: r.datos } : { tipo: 'error', codigo: r.codigo });
     });
@@ -54,13 +60,11 @@ export function RutaProtegida({ children }: { children: ReactNode }) {
       </main>
     );
   }
-  if (!carga.negocio) {
-    // La fase 7 (T065) llevará a /registro para crear el negocio.
-    return (
-      <main className="mx-auto max-w-md p-4">
-        <MensajeError mensaje="Tu cuenta todavía no tiene un negocio registrado." />
-      </main>
-    );
-  }
-  return <NegocioContexto.Provider value={carga.negocio}>{children}</NegocioContexto.Provider>;
+  // Cuenta sin negocio (p. ej. el registro se interrumpió): terminar de crearlo.
+  if (!carga.negocio) return <Navigate to="/registro" replace />;
+  return (
+    <NegocioContexto.Provider value={{ negocio: carga.negocio, recargar: () => setIntento((i) => i + 1) }}>
+      {children}
+    </NegocioContexto.Provider>
+  );
 }

@@ -12,6 +12,7 @@ import { formatearFecha, formatearHora, formatearPesos } from '../../dominio/for
 import { validarDatosReserva, NOMBRE_MAXIMO, type CampoReserva } from '../../dominio/reserva';
 import { crearReserva, type ReservaCreada, type ServicioPublico } from '../../datos/publico';
 import type { CodigoObtenido } from '../../datos/errores';
+import { nuevoUuid } from '../../datos/uuid';
 
 interface Props {
   enlace: string;
@@ -30,7 +31,7 @@ export function FormularioReserva({ enlace, servicio, inicio, onReservada, onHor
   const [errores, setErrores] = useState<Partial<Record<CampoReserva, string>>>({});
   const [errorServidor, setErrorServidor] = useState<CodigoObtenido | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [solicitudId] = useState(() => crypto.randomUUID());
+  const [solicitudId] = useState(nuevoUuid);
 
   async function confirmar(evento: FormEvent) {
     evento.preventDefault();

@@ -166,7 +166,10 @@ export async function insertarCita(n: NegocioDePrueba, datos: DatosCita): Promis
 
 // ---------------------------------------------------------------------------------------------
 // Fechas relativas a hoy (hora de Colombia). Las funciones públicas solo aceptan desde hoy hasta
-// hoy + 30 días, así que estas pruebas no pueden usar fechas fijas.
+// hoy + DIAS_RESERVA días (FR-015), así que estas pruebas no pueden usar fechas fijas.
+
+/** Días hacia adelante que se pueden reservar (FR-015, migración 0010). */
+export const DIAS_RESERVA = 5;
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
@@ -186,6 +189,18 @@ export function diaHabilFuturo(minimoDias = 2): string {
     const fecha = fechaBogota(d);
     if (diaSemana(fecha) !== 0) return fecha;
   }
+}
+
+/**
+ * Domingo (día cerrado en los negocios de prueba) entre hoy y hoy + DIAS_RESERVA, o null si no hay
+ * (pasa los lunes: de lunes a sábado no cae ningún domingo).
+ */
+export function domingoEnVentana(): string | null {
+  for (let d = 0; d <= DIAS_RESERVA; d++) {
+    const fecha = fechaBogota(d);
+    if (diaSemana(fecha) === 0) return fecha;
+  }
+  return null;
 }
 
 /** Primer domingo a partir de hoy + `minimoDias` (día cerrado en los negocios de prueba). */

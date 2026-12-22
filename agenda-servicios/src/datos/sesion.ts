@@ -49,3 +49,69 @@ export function useSesion(): Session | null | undefined {
   }, []);
   return sesion;
 }
+
+/**
+ * Crea la cuenta (FR-001). Con "Confirm email" desactivado (research.md R11b) la sesión queda
+ * abierta de inmediato; si está activado, `sesionAbierta` es false y hay que confirmar el correo.
+ */
+export async function registrarCuenta(correo: string, clave: string): Promise<Resultado<{ sesionAbierta: boolean }>> {
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: correo.trim(),
+      password: clave,
+      // Si "Confirm email" está activo, el enlace del correo vuelve a esta misma dirección.
+      options: { emailRedirectTo: `${window.location.origin}/panel` },
+    });
+    if (error) {
+      if (error.code === 'user_already_exists' || /already registered/i.test(error.message)) {
+        return { ok: false, codigo: 'CUENTA_YA_EXISTE' };
+      }
+      if (error.code === 'weak_password') return { ok: false, codigo: 'CLAVE_DEBIL' };
+      return { ok: false, codigo: codigoDeError(error) };
+    }
+    return { ok: true, datos: { sesionAbierta: data.session !== null } };
+  } catch (e) {
+    return { ok: false, codigo: codigoDeError(e) };
+  }
+}
+
+/** Envía el correo para fijar una contraseña nueva; el enlace vuelve a /recuperar. */
+export async function pedirRecuperacion(correo: string): Promise<Resultado<null>> {
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(correo.trim(), {
+      redirectTo: `${window.location.origin}/recuperar`,
+    });
+    if (error) return { ok: false, codigo: codigoDeError(error) };
+    return { ok: true, datos: null };
+  } catch (e) {
+    return { ok: false, codigo: codigoDeError(e) };
+  }
+}
+
+/** Fija la contraseña nueva de la sesión abierta por el enlace de recuperación. */
+export async function cambiarClave(clave: string): Promise<Resultado<null>> {
+  try {
+    const { error } = await supabase.auth.updateUser({ password: clave });
+    if (error) {
+      if (error.code === 'weak_password') return { ok: false, codigo: 'CLAVE_DEBIL' };
+      return { ok: false, codigo: codigoDeError(error) };
+    }
+    return { ok: true, datos: null };
+  } catch (e) {
+    return { ok: false, codigo: codigoDeError(e) };
+  }
+}
+
+/** true cuando la página se abrió desde el enlace de recuperación del correo. */
+export function useRecuperacionActiva(): boolean {
+  const [activa, setActiva] = useState(
+    () => typeof window !== 'undefined' && /type=recovery/.test(window.location.hash),
+  );
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'PASSWORD_RECOVERY') setActiva(true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return activa;
+}

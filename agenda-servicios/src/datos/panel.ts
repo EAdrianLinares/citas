@@ -2,6 +2,7 @@
  * Datos del panel del profesional (contracts/rpc.md, "Operaciones directas sobre tablas").
  * RLS garantiza que solo ve y cambia lo de su negocio. Nunca lanzan: devuelven Resultado.
  */
+import { rangosSeCruzan, type RangoHoras } from '../dominio/horario';
 import type { Estado } from '../dominio/resumen';
 import { codigoDeError } from './errores';
 import { rangoDesdeTexto } from './rango';
@@ -99,6 +100,142 @@ export async function borrarDatosCliente(
     if (error) return fallo(error);
     const r = data as { citas_anonimizadas: number; citas_canceladas: number };
     return { ok: true, datos: { citasAnonimizadas: r.citas_anonimizadas, citasCanceladas: r.citas_canceladas } };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Servicios (US2-3, FR-005, FR-006)
+
+export interface ServicioPanel {
+  id: string;
+  nombre: string;
+  precioCop: number;
+  duracionMin: number;
+  activo: boolean;
+}
+
+/** 23514 = un CHECK de la base rechazó el dato (precio, duración, nombre). */
+function falloServicio(error: { code?: string }) {
+  return error.code === '23514' ? { ok: false as const, codigo: 'DATOS_INVALIDOS' as const } : fallo(error);
+}
+
+/** Todos los servicios del negocio, también los inactivos, por nombre. */
+export async function listarServicios(): Promise<Resultado<ServicioPanel[]>> {
+  try {
+    const { data, error } = await supabase
+      .from('servicios')
+      .select('id, nombre, precio_cop, duracion_min, activo')
+      .order('nombre')
+      .order('id');
+    if (error) return fallo(error);
+    return {
+      ok: true,
+      datos: (data ?? []).map((s) => ({
+        id: s.id as string,
+        nombre: s.nombre as string,
+        precioCop: s.precio_cop as number,
+        duracionMin: s.duracion_min as number,
+        activo: s.activo as boolean,
+      })),
+    };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+export async function crearServicio(
+  negocioId: string,
+  s: { nombre: string; precioCop: number; duracionMin: number },
+): Promise<Resultado<{ id: string }>> {
+  try {
+    const { data, error } = await supabase
+      .from('servicios')
+      .insert({ negocio_id: negocioId, nombre: s.nombre, precio_cop: s.precioCop, duracion_min: s.duracionMin })
+      .select('id')
+      .single();
+    if (error) return falloServicio(error);
+    return { ok: true, datos: { id: data.id as string } };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+/** Editar o desactivar (activo = false). Un servicio con citas no se borra: se desactiva. */
+export async function editarServicio(
+  id: string,
+  s: { nombre: string; precioCop: number; duracionMin: number; activo: boolean },
+): Promise<Resultado<null>> {
+  try {
+    const { data, error } = await supabase
+      .from('servicios')
+      .update({ nombre: s.nombre, precio_cop: s.precioCop, duracion_min: s.duracionMin, activo: s.activo })
+      .eq('id', id)
+      .select('id');
+    if (error?.code === '22P02') return { ok: false, codigo: 'SERVICIO_NO_DISPONIBLE' };
+    if (error) return falloServicio(error);
+    if (!data || data.length === 0) return { ok: false, codigo: 'SERVICIO_NO_DISPONIBLE' };
+    return { ok: true, datos: null };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Horario semanal (US2-4, FR-008). 0 = domingo … 6 = sábado. Rangos 'HH:mm', [inicio, fin).
+
+export type HorarioSemanal = Record<number, RangoHoras[]>;
+
+/** '[09:00:00,12:00:00)' → { inicio: '09:00', fin: '12:00' } */
+function rangoHorasDesdeTexto(texto: string): RangoHoras {
+  const m = /^[[(]"?(\d{2}:\d{2})(?::\d{2})?"?,"?(\d{2}:\d{2})(?::\d{2})?"?[\])]$/.exec(texto.trim());
+  if (!m) throw new Error(`Rango de horas no reconocido: ${texto}`);
+  return { inicio: m[1]!, fin: m[2]! };
+}
+
+export async function leerHorario(): Promise<Resultado<HorarioSemanal>> {
+  try {
+    const { data, error } = await supabase.from('horario_semanal').select('dia_semana, rango');
+    if (error) return fallo(error);
+    const horario: HorarioSemanal = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+    for (const fila of data ?? []) horario[fila.dia_semana as number]!.push(rangoHorasDesdeTexto(fila.rango as string));
+    for (const dia of Object.keys(horario)) horario[Number(dia)]!.sort((a, b) => a.inicio.localeCompare(b.inicio));
+    return { ok: true, datos: horario };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+/**
+ * Reemplaza los rangos de un día (lista vacía = cerrado). Se valida antes de borrar para no
+ * dejar el día vacío por un error; la exclusión de la base es la garantía final.
+ */
+export async function reemplazarDia(negocioId: string, dia: number, rangos: RangoHoras[]): Promise<Resultado<null>> {
+  const formato = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (rangos.some((r) => !formato.test(r.inicio) || !(formato.test(r.fin) || r.fin === '24:00') || r.inicio >= r.fin)) {
+    return { ok: false, codigo: 'DATOS_INVALIDOS' };
+  }
+  if (rangosSeCruzan(rangos)) return { ok: false, codigo: 'RANGOS_CRUZADOS' };
+  try {
+    const profesional = await supabase.from('profesionales').select('id').eq('negocio_id', negocioId).limit(1).single();
+    if (profesional.error) return fallo(profesional.error);
+
+    const borrado = await supabase.from('horario_semanal').delete().eq('negocio_id', negocioId).eq('dia_semana', dia);
+    if (borrado.error) return fallo(borrado.error);
+    if (rangos.length === 0) return { ok: true, datos: null };
+
+    const { error } = await supabase.from('horario_semanal').insert(
+      rangos.map((r) => ({
+        negocio_id: negocioId,
+        profesional_id: profesional.data.id as string,
+        dia_semana: dia,
+        rango: `[${r.inicio},${r.fin})`,
+      })),
+    );
+    if (error?.code === '23P01') return { ok: false, codigo: 'RANGOS_CRUZADOS' };
+    if (error) return fallo(error);
+    return { ok: true, datos: null };
   } catch (e) {
     return fallo(e);
   }

@@ -42,12 +42,16 @@ export interface ReservaCreada {
 
 type RangoIso = { inicio: string; fin: string };
 
+const LIMITE_MS = 15_000;
+
 const aRangos = (rangos: RangoIso[]): Rango[] =>
   rangos.map((r) => ({ inicio: new Date(r.inicio), fin: new Date(r.fin) }));
 
 async function llamar<T>(funcion: string, parametros: Record<string, unknown>): Promise<Resultado<T>> {
   try {
-    const { data, error } = await supabase.rpc(funcion, parametros);
+    // Sin respuesta en 15 s se informa "sin conexión" en vez de dejar la pantalla esperando.
+    // Reintentar crear_reserva es seguro: el mismo solicitud_id devuelve la misma cita.
+    const { data, error } = await supabase.rpc(funcion, parametros).abortSignal(AbortSignal.timeout(LIMITE_MS));
     if (error) return { ok: false, codigo: codigoDeError(error) };
     return { ok: true, datos: data as T };
   } catch (e) {
