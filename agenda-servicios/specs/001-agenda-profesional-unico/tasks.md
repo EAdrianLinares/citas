@@ -210,15 +210,15 @@ Cada tarea está pensada para terminarse en una sesión corta (≈ 30–90 min).
 
 ### Pruebas primero
 
-- [ ] T070 [P] [US4] Agregar a `src/dominio/horario.test.ts` las pruebas de `rangoDiaCompleto(fecha)` (00:00 a 00:00 del día siguiente en Bogotá) y a `src/dominio/disponibilidad.test.ts` el caso de bloqueo de día completo → sin horas (US4-2)
-- [ ] T071 [P] [US4] Escribir `tests/bd/bloqueos.test.ts`: bloqueo sobre una cita → `BLOQUEO_CON_CITAS` con la hora de la cita (US4-3); bloqueo libre se crea y aparece en `disponibilidad_publica` (US4-1); al eliminarlo la hora vuelve (US4-4); bloqueo y reserva en paralelo sobre el mismo rango → nunca quedan los dos
+- [X] T070 [P] [US4] Agregar a `src/dominio/horario.test.ts` las pruebas de `rangoDiaCompleto(fecha)` (00:00 a 00:00 del día siguiente en Bogotá) y a `src/dominio/disponibilidad.test.ts` el caso de bloqueo de día completo → sin horas (US4-2)
+- [X] T071 [P] [US4] Escribir `tests/bd/bloqueos.test.ts`: bloqueo sobre una cita → `BLOQUEO_CON_CITAS` con la hora de la cita (US4-3); bloqueo libre se crea y aparece en `disponibilidad_publica` (US4-1); al eliminarlo la hora vuelve (US4-4); bloqueo y reserva en paralelo sobre el mismo rango → nunca quedan los dos
 
 ### Implementación
 
-- [ ] T072 [US4] Implementar `rangoDiaCompleto` en `src/dominio/horario.ts` hasta que pase T070
-- [ ] T073 [US4] Crear `supabase/migrations/0011_disparador_bloqueos.sql`: disparador `BEFORE INSERT OR UPDATE` con el candado del profesional que rechaza cruces con citas activas, hasta que pase T071 (data-model.md: `bloqueos.rango`)
-- [ ] T074 [US4] Agregar a `src/datos/panel.ts` listar, crear y eliminar bloqueos
-- [ ] T075 [US4] Crear `src/paginas/panel/PaginaBloqueos.tsx`: fecha, "día completo" o rango de horas, nota opcional, lista de próximos bloqueos y botón eliminar (data-model.md: `bloqueos.nota`)
+- [X] T072 [US4] Implementar `rangoDiaCompleto` en `src/dominio/horario.ts` hasta que pase T070
+- [X] T073 [US4] Crear `supabase/migrations/0011_disparador_bloqueos.sql`: disparador `BEFORE INSERT OR UPDATE` con el candado del profesional que rechaza cruces con citas activas, hasta que pase T071 (data-model.md: `bloqueos.rango`)
+- [X] T074 [US4] Agregar a `src/datos/panel.ts` listar, crear y eliminar bloqueos
+- [X] T075 [US4] Crear `src/paginas/panel/PaginaBloqueos.tsx`: fecha, "día completo" o rango de horas, nota opcional, lista de próximos bloqueos y botón eliminar (data-model.md: `bloqueos.nota`)
 
 **Checkpoint**: todas las historias de la spec funcionan de forma independiente.
 

@@ -5,8 +5,8 @@
  */
 import { Route, Routes } from 'react-router';
 import { RutaProtegida } from '../../componentes/RutaProtegida';
-import { Pendiente } from '../Pendiente';
 import PaginaAgenda from './PaginaAgenda';
+import PaginaBloqueos from './PaginaBloqueos';
 import PaginaCita from './PaginaCita';
 import PaginaHorario from './PaginaHorario';
 import PaginaMiNegocio from './PaginaMiNegocio';
@@ -20,7 +20,7 @@ export default function RutasPanel() {
         <Route path="cita/:id" element={<PaginaCita />} />
         <Route path="servicios" element={<PaginaServicios />} />
         <Route path="horario" element={<PaginaHorario />} />
-        <Route path="bloqueos" element={<Pendiente titulo="Bloqueos de tiempo" />} />
+        <Route path="bloqueos" element={<PaginaBloqueos />} />
         <Route path="negocio" element={<PaginaMiNegocio />} />
       </Routes>
     </RutaProtegida>

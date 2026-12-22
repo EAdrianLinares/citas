@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { calcularHorasDisponibles, type Rango } from './disponibilidad';
+import { rangoDiaCompleto } from './horario';
 
 /** '09:30' → instante de ese viernes en Bogotá. */
 const h = (hhmm: string) => new Date(`2026-12-11T${hhmm}:00-05:00`);
@@ -149,5 +150,21 @@ describe('calcularHorasDisponibles: casos límite', () => {
       calcularHorasDisponibles({ ...base, rangosAtencion: [rango('09:00', '10:00')], intervaloMin: 15 }),
     );
     expect(horas).toEqual(['09:00', '09:15', '09:30']);
+  });
+});
+
+describe('calcularHorasDisponibles: bloqueo de día completo (US4-2)', () => {
+  it('no ofrece ninguna hora', () => {
+    const horas = calcularHorasDisponibles({
+      ...base,
+      rangosAtencion: [rango('09:00', '12:00'), rango('14:00', '19:00')],
+      bloqueos: [rangoDiaCompleto('2026-12-11')],
+    });
+    expect(horas).toEqual([]);
+  });
+
+  it('el bloqueo del día anterior no afecta este día', () => {
+    const horas = calcularHorasDisponibles({ ...base, bloqueos: [rangoDiaCompleto('2026-12-10')] });
+    expect(horas).toHaveLength(6);
   });
 });

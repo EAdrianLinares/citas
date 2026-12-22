@@ -28,3 +28,12 @@ export function rangosSeCruzan(rangos: RangoHoras[]): boolean {
   }
   return false;
 }
+
+/**
+ * Bloqueo de día completo (FR-009): de las 00:00 a las 00:00 del día siguiente en Bogotá.
+ * Colombia está en UTC−5 todo el año, sin horario de verano.
+ */
+export function rangoDiaCompleto(fecha: string): { inicio: Date; fin: Date } {
+  const inicio = new Date(`${fecha}T00:00:00-05:00`);
+  return { inicio, fin: new Date(inicio.getTime() + 24 * 60 * 60 * 1000) };
+}

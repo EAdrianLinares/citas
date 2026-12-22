@@ -17,6 +17,7 @@ export function MenuPanel() {
   const opciones = [
     { a: '/panel/servicios', texto: 'Servicios' },
     { a: '/panel/horario', texto: 'Horario' },
+    { a: '/panel/bloqueos', texto: 'Bloqueos' },
     { a: '/panel/negocio', texto: 'Mi negocio' },
   ];
   return (

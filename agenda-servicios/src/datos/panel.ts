@@ -2,6 +2,7 @@
  * Datos del panel del profesional (contracts/rpc.md, "Operaciones directas sobre tablas").
  * RLS garantiza que solo ve y cambia lo de su negocio. Nunca lanzan: devuelven Resultado.
  */
+import { formatearHora } from '../dominio/formato';
 import { rangosSeCruzan, type RangoHoras } from '../dominio/horario';
 import type { Estado } from '../dominio/resumen';
 import { codigoDeError } from './errores';
@@ -234,6 +235,90 @@ export async function reemplazarDia(negocioId: string, dia: number, rangos: Rang
       })),
     );
     if (error?.code === '23P01') return { ok: false, codigo: 'RANGOS_CRUZADOS' };
+    if (error) return fallo(error);
+    return { ok: true, datos: null };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bloqueos de tiempo (US4, FR-009, FR-010). Rango [inicio, fin); día completo con rangoDiaCompleto.
+
+export interface BloqueoPanel {
+  id: string;
+  inicio: Date;
+  fin: Date;
+  nota: string | null;
+}
+
+export const NOTA_MAXIMA = 80;
+
+/** Bloqueos que aún no terminan, del más próximo al más lejano. */
+export async function listarBloqueos(): Promise<Resultado<BloqueoPanel[]>> {
+  try {
+    const { data, error } = await supabase
+      .from('bloqueos')
+      .select('id, rango, nota')
+      .overlaps('rango', `[${new Date().toISOString()},infinity)`)
+      .order('rango');
+    if (error) return fallo(error);
+    return {
+      ok: true,
+      datos: (data ?? []).map((f) => ({
+        id: f.id as string,
+        ...rangoDesdeTexto(f.rango as string),
+        nota: (f.nota as string | null) ?? null,
+      })),
+    };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+/**
+ * Crea un bloqueo. Si se cruza con una cita activa, la base lo rechaza (0011) con el inicio de la
+ * primera cita en conflicto, que llega en `detalle.hora` para el mensaje.
+ */
+export async function crearBloqueo(
+  negocioId: string,
+  b: { inicio: Date; fin: Date; nota?: string },
+): Promise<Resultado<{ id: string }>> {
+  const nota = b.nota?.trim() || null;
+  if (!(b.inicio.getTime() < b.fin.getTime()) || (nota !== null && nota.length > NOTA_MAXIMA)) {
+    return { ok: false, codigo: 'DATOS_INVALIDOS' };
+  }
+  try {
+    const profesional = await supabase.from('profesionales').select('id').eq('negocio_id', negocioId).limit(1).single();
+    if (profesional.error) return fallo(profesional.error);
+
+    const { data, error } = await supabase
+      .from('bloqueos')
+      .insert({
+        negocio_id: negocioId,
+        profesional_id: profesional.data.id as string,
+        rango: `[${b.inicio.toISOString()},${b.fin.toISOString()})`,
+        nota,
+      })
+      .select('id')
+      .single();
+    if (error?.message === 'BLOQUEO_CON_CITAS') {
+      const inicioCita = error.details ? new Date(error.details) : null;
+      return inicioCita && !Number.isNaN(inicioCita.getTime())
+        ? { ok: false, codigo: 'BLOQUEO_CON_CITAS', detalle: { hora: formatearHora(inicioCita) } }
+        : { ok: false, codigo: 'BLOQUEO_CON_CITAS' };
+    }
+    if (error?.code === '23514') return { ok: false, codigo: 'DATOS_INVALIDOS' };
+    if (error) return fallo(error);
+    return { ok: true, datos: { id: data.id as string } };
+  } catch (e) {
+    return fallo(e);
+  }
+}
+
+export async function eliminarBloqueo(id: string): Promise<Resultado<null>> {
+  try {
+    const { error } = await supabase.from('bloqueos').delete().eq('id', id);
     if (error) return fallo(error);
     return { ok: true, datos: null };
   } catch (e) {
